@@ -1,5 +1,6 @@
 /* =========================================================
-   BidCraft Arena — Blind Random Reveal & Zero Repeat Items
+   BidCraft Arena — Spoken Auction + Secret Number Duel +
+   Bomb Chip (3x3) + Code Breaker + Hub Scoreboard & Curtain
    ========================================================= */
 
 const CHALLENGE_SCHEMES = [
@@ -17,9 +18,9 @@ const CHALLENGE_SCHEMES = [
       { name: "Chargrilled Peri-Peri Paneer", tag: "TOPPING", rarity: "CROWD FAVORITE", desc: "Tandoori-spiced cottage cheese cubes with smoky char." },
       { name: "Roasted Garlic & Herb Butter", tag: "FINISHER", rarity: "ESSENTIAL", desc: "Brushed onto the crust right out of the oven." },
       { name: "Caramelized Balsamic Onions", tag: "TOPPING", rarity: "GOURMET", desc: "Sweet, golden slow-cooked onions." },
-      { name: "Jalapeno & Paprika Rings", tag: "SPICE", rarity: "BOLD", desc: "Crunchy heat to balance rich melted cheese." },
+      { name: "Jalapeño & Paprika Rings", tag: "SPICE", rarity: "BOLD", desc: "Crunchy heat to balance rich melted cheese." },
       { name: "Stuffed Cheese-Burst Crust", tag: "BASE", rarity: "GOLD TIER", desc: "Molten cheddar and mozzarella hidden inside the rim." },
-      { name: "Wild Button & Shiitake Mushrooms", tag: "TOPPING", rarity: "GOURMET", desc: "Butter-sauteed earthy mushrooms." },
+      { name: "Wild Button & Shiitake Mushrooms", tag: "TOPPING", rarity: "GOURMET", desc: "Butter-sautéed earthy mushrooms." },
       { name: "Aged Parmesan Snow", tag: "CHEESE", rarity: "FINISHER", desc: "24-month aged parmesan grated fresh on top." },
       { name: "Hot Honey Chili Drizzle", tag: "FINISHER", rarity: "TRENDING", desc: "Sweet floral honey infused with red chili flakes." },
       { name: "Pesto Genovese Swirl", tag: "SAUCE", rarity: "GOURMET", desc: "Vibrant basil, pine nut, and olive oil drizzle." },
@@ -63,8 +64,8 @@ const CHALLENGE_SCHEMES = [
       { name: "Burrata Cheese Crown", tag: "CHEESE", rarity: "GOLD TIER", desc: "Whole creamy burrata placed right in the center of the bowl." },
       { name: "Roasted Garlic & Olive Oil Aglio", tag: "SAUCE", rarity: "CLASSIC", desc: "Golden caramelized garlic chips in extra-virgin olive oil." },
       { name: "Stuffed Ricotta Ravioli", tag: "PASTA", rarity: "GOURMET", desc: "Pillowy pasta pockets filled with herb ricotta." },
-      { name: "Pink Rose Vodka Cream Sauce", tag: "SAUCE", rarity: "CROWD FAVORITE", desc: "Tangy tomato meets silky rich cream." },
-      { name: "Sauteed Garlic Butter Mushrooms", tag: "ADD-IN", rarity: "GOURMET", desc: "Golden seared mushrooms with thyme." },
+      { name: "Pink Rosé Vodka Cream Sauce", tag: "SAUCE", rarity: "CROWD FAVORITE", desc: "Tangy tomato meets silky rich cream." },
+      { name: "Sautéed Garlic Butter Mushrooms", tag: "ADD-IN", rarity: "GOURMET", desc: "Golden seared mushrooms with thyme." },
       { name: "24-Month Parmigiano Reggiano", tag: "CHEESE", rarity: "ESSENTIAL", desc: "Freshly shaved savory crystals." },
       { name: "Toasted Garlic Breadsticks", tag: "SIDE", rarity: "ESSENTIAL", desc: "Warm, buttery crunch for mopping up every drop." },
       { name: "Sun-Dried Tomatoes & Capers", tag: "ADD-IN", rarity: "MEDITERRANEAN", desc: "Bright tangy bursts in every forkful." },
@@ -151,7 +152,7 @@ const CHALLENGE_SCHEMES = [
       { name: "Pani Puri / Golgappe Bucket (20 pcs)", tag: "CHAAT", rarity: "GOLD TIER", desc: "Tangy mint-hing water and khatta-meetha tamarind." },
       { name: "Kulhad Ginger Masala Chai", tag: "DRINK", rarity: "ESSENTIAL", desc: "Clay-cup hot tea brewed with ginger and cardamom." },
       { name: "Double Egg Paneer Kathi Roll", tag: "ROLL", rarity: "HEARTY", desc: "Flaky paratha wrapped around spiced paneer and onions." },
-      { name: "Cheese Corn Nachos & Salsa", tag: "SNACK", rarity: "POPULAR", desc: "Loaded with warm cheese sauce and jalapenos." },
+      { name: "Cheese Corn Nachos & Salsa", tag: "SNACK", rarity: "POPULAR", desc: "Loaded with warm cheese sauce and jalapeños." },
       { name: "Aloo Tikki Chaat Platter", tag: "CHAAT", rarity: "CLASSIC", desc: "Crispy potato patties topped with curd, sev & chutneys." },
       { name: "Cold Coffee With Ice Cream Scoop", tag: "DRINK", rarity: "TRENDING", desc: "Frothy blended coffee topped with vanilla." },
       { name: "Masala Maggi With Veggies", tag: "NOODLES", rarity: "COMFORT", desc: "Hot two-minute noodles loaded with butter and peas." },
@@ -250,10 +251,134 @@ const CHALLENGE_SCHEMES = [
       { name: "Rainbow Sprinkles & Waffle Cone Pack", tag: "TOPPING", rarity: "FUN", desc: "Crunchy cones and colorful toppings." },
       { name: "Sweet Tooth VIP Pass", tag: "PERK", rarity: "LEGENDARY", desc: "Free extra scoop on every dessert." }
     ]
+  },
+  {
+    id: "sports-arena",
+    badge: "SPORTS",
+    title: "Championship Sports Locker",
+    desc: "Match balls, grip gloves, agility cones, jerseys & timers.",
+    items: [
+      { name: "Pro Match Football / Basketball", tag: "BALL", rarity: "ESSENTIAL", desc: "Balanced grip and true bounce for intense matches." },
+      { name: "Goalkeeper / Batting Grip Gloves", tag: "GEAR", rarity: "PRO", desc: "High-tack palms for confident catches and swings." },
+      { name: "Speed & Agility Cone Set (20 pcs)", tag: "TRAINING", rarity: "SMART", desc: "Set up obstacle courses and shuttle drills." },
+      { name: "Custom Team Captain Jerseys", tag: "KIT", rarity: "GOLD TIER", desc: "Breathable matching kits with captain armbands." },
+      { name: "Digital Split-Lap Stopwatch", tag: "TIMING", rarity: "ESSENTIAL", desc: "Tracks lap times and reaction sprints." },
+      { name: "Portable Badminton / Table Net", tag: "COURT", rarity: "FUN", desc: "Sets up a quick match in minutes." },
+      { name: "Insulated Sports Jug (2L)", tag: "HYDRATION", rarity: "POPULAR", desc: "Keeps water cold through every set." },
+      { name: "Shock-Absorbing Shin & Wrist Guards", tag: "SAFETY", rarity: "ESSENTIAL", desc: "Extra protection during fast tackles." },
+      { name: "Scoreboard Flip Cards", tag: "MATCH", rarity: "CLASSIC", desc: "Clear score tracking for two-player duels." },
+      { name: "MVP Champion Trophy", tag: "PERK", rarity: "LEGENDARY", desc: "Bragging rights for the whole week." }
+    ]
+  },
+  {
+    id: "mystery-vault",
+    badge: "MYSTERY",
+    title: "Midnight Mystery Vault",
+    desc: "Golden tickets, riddles, blind boxes & wild plot twists.",
+    items: [
+      { name: "Golden Veto Token", tag: "TWIST", rarity: "LEGENDARY", desc: "Cancel or swap one item after the round ends." },
+      { name: "Double-or-Nothing Mystery Crate", tag: "MYSTERY", rarity: "CHAOS", desc: "A surprise item revealed right when you bid." },
+      { name: "Price-Freeze Shield", tag: "TACTIC", rarity: "RARE", desc: "Locks a low bid for 3 seconds while rival thinks." },
+      { name: "Secret Alias Mask", tag: "STEALTH", rarity: "FUN", desc: "Pitch your build under a dramatic spy name." },
+      { name: "Bonus ₹10 Pocket Coupon", tag: "BUDGET", rarity: "GOLD TIER", desc: "Adds ₹10 to your current round spending power." },
+      { name: "Riddle Master Clue Card", tag: "MIND", rarity: "SMART", desc: "Gives a sneaky hint before bidding starts." },
+      { name: "Swap-One-Item Charm", tag: "TWIST", rarity: "RARE", desc: "Trade one of your won items with the other player." },
+      { name: "Loud Gavel Hammer", tag: "STYLE", rarity: "POPULAR", desc: "Official dramatic slam when you win a bid." },
+      { name: "Lucky Coin Flip", tag: "LUCK", rarity: "CLASSIC", desc: "Settles any tied spoken pitch in your favor." },
+      { name: "Vault Master Crown", tag: "PERK", rarity: "LEGENDARY", desc: "Ultimate bragging rights in the vault." }
+    ]
+  },
+  {
+    id: "roadtrip-pack",
+    badge: "ROADTRIP",
+    title: "Highway Roadtrip Trunk",
+    desc: "Car playlists, snack coolers, travel pillows & instant cameras.",
+    items: [
+      { name: "Roadtrip Anthem Playlist + Aux", tag: "VIBES", rarity: "ESSENTIAL", desc: "High-energy driving songs from start to finish." },
+      { name: "Chilled Drink & Snack Cooler", tag: "FOOD", rarity: "GOLD TIER", desc: "Packs cold beverages, chips, and nuts." },
+      { name: "Memory Foam Neck Pillow", tag: "COMFORT", rarity: "POPULAR", desc: "Cozy naps on long highway stretches." },
+      { name: "Instant Film Travel Camera", tag: "MEMORIES", rarity: "TRENDING", desc: "Prints physical photos of funny stops." },
+      { name: "Dashcam & Scenic Route Planner", tag: "NAV", rarity: "SMART", desc: "Captures the drive and finds best viewpoints." },
+      { name: "Car Trivia & Word Game Cards", tag: "GAMES", rarity: "FUN", desc: "Keeps everyone laughing between stops." },
+      { name: "Polarized Driving Sunglasses", tag: "STYLE", rarity: "CLASSIC", desc: "Cuts bright afternoon glare." },
+      { name: "Powerbank Hub (20,000 mAh)", tag: "TECH", rarity: "ESSENTIAL", desc: "Keeps phones and music going all day." },
+      { name: "Rain Poncho & Umbrella Duo", tag: "WEATHER", rarity: "PRACTICAL", desc: "Ready for sudden highway showers." },
+      { name: "Co-Pilot Navigator Pass", tag: "PERK", rarity: "LEGENDARY", desc: "Full control of music, snacks, and pit stops." }
+    ]
+  },
+  {
+    id: "prank-arcade",
+    badge: "PRANK LAB",
+    title: "Harmless Prank & Joke Shop",
+    desc: "Whoopee cushions, rubber snakes, trick mugs & confetti.",
+    items: [
+      { name: "Ultra-Loud Whoopee Cushion", tag: "CLASSIC", rarity: "GOLD TIER", desc: "Timeless sound effect at the worst possible moment." },
+      { name: "Realistic Rubber Cobra", tag: "SHOCK", rarity: "POPULAR", desc: "Tucked inside a drawer or bag for a quick jump." },
+      { name: "Dribble-Glass Trick Mug", tag: "TABLE", rarity: "FUN", desc: "Looks normal until you take a sip." },
+      { name: "Spring-Snake Snack Can", tag: "SURPRISE", rarity: "SIGNATURE", desc: "Pops out a harmless foam snake when opened." },
+      { name: "Mini Confetti Popper", tag: "PARTY", rarity: "TRENDING", desc: "Celebrates any funny moment with paper confetti." },
+      { name: "Fake Spilled Juice Coaster", tag: "VISUAL", rarity: "CLEVER", desc: "Looks like a huge spill that never actually wets anything." },
+      { name: "Delayed Buzzer Remote", tag: "SOUND", rarity: "TACTIC", desc: "Triggers a funny beep right during a serious pitch." },
+      { name: "Glow-in-the-Dark Slime Jar", tag: "MESS-FREE", rarity: "CREATIVE", desc: "Stretchy glowing fun for desk duels." },
+      { name: "Comedian Mic Badge", tag: "STYLE", rarity: "CLASSIC", desc: "Lets you deliver roast lines like a stand-up comic." },
+      { name: "Master Prankster License", tag: "PERK", rarity: "LEGENDARY", desc: "Immune to the first prank of the round." }
+    ]
   }
 ];
 
+// Web Audio API Sound FX engine
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = true;
+
+  function ensure() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function play(freq, dur = 0.1, type = "sine", vol = 0.09, delay = 0) {
+    const audio = ensure();
+    if (!audio) return;
+    const t = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  return {
+    setEnabled(v) { enabled = Boolean(v); if (enabled) ensure(); },
+    tick() { play(540, 0.06, "triangle", 0.07); },
+    lock() { play(440, 0.08, "triangle", 0.09, 0); play(660, 0.11, "sine", 0.09, 0.06); },
+    scan() { play(390, 0.07, "sawtooth", 0.06, 0); play(585, 0.07, "sawtooth", 0.06, 0.06); play(780, 0.1, "sine", 0.08, 0.12); },
+    boom() { play(180, 0.2, "sawtooth", 0.14, 0); play(115, 0.25, "square", 0.12, 0.1); },
+    win() { play(523.25, 0.1, "triangle", 0.1, 0); play(659.25, 0.1, "triangle", 0.1, 0.09); play(783.99, 0.1, "triangle", 0.1, 0.18); play(1046.5, 0.22, "sine", 0.12, 0.27); }
+  };
+})();
+
 const state = {
+  // Hub state
+  activeMode: "auction", // 'auction' | 'duel' | 'bombchip' | 'codebreaker'
+  seriesFormat: "free", // 'free' | 'bo3' | 'bo5'
+  seriesScores: { p1: 0, p2: 0 },
+  seriesRound: 1,
+  seriesWinner: null,
+  privacyCurtainEnabled: true,
+  curtainAction: null,
+
+  // Spoken Auction state
   p1Name: "Player 1",
   p2Name: "Player 2",
   startingBudget: 50,
@@ -268,7 +393,55 @@ const state = {
   currentIndex: 0,
   currentBid: 2,
   leadingPlayer: "p1",
-  history: []
+  history: [],
+
+  // Secret Number Duel state
+  duel: {
+    rangeMax: 1000,
+    phase: "setup", // 'setup' | 'play' | 'won'
+    setupPlayer: "p1",
+    secrets: { p1: null, p2: null },
+    turn: "p1", // Player guessing opponent's secret
+    bounds: {
+      p1: { min: 1, max: 1000 }, // bounds for p1's secret
+      p2: { min: 1, max: 1000 }  // bounds for p2's secret
+    },
+    lastNote: "Lock secret numbers to start the duel.",
+    radarUsed: { p1: false, p2: false },
+    bluffUsed: { p1: false, p2: false },
+    pendingBluff: null, // { by: 'p1'|'p2', target: 'p1'|'p2', text: '', shown: false }
+    winner: null,
+    scored: false
+  },
+
+  // Bomb Chip (3x3) state
+  bomb: {
+    phase: "setup", // 'setup' | 'play' | 'won'
+    setupPlayer: "p1",
+    bombs: { p1: [], p2: [] }, // 3 indices (0..8) each
+    flippedOn: { p1: [], p2: [] }, // indices flipped on p1's or p2's grid
+    turn: "p1", // player choosing cell on opponent's grid
+    radarUsed: { p1: false, p2: false },
+    swapUsed: { p1: false, p2: false },
+    lastEvent: "Each player hides 3 bomb chips on their 3×3 grid.",
+    winner: null,
+    scored: false
+  },
+
+  // Code Breaker (0000-9999) state
+  code: {
+    phase: "setup", // 'setup' | 'play' | 'won'
+    setupPlayer: "p1",
+    pins: { p1: "", p2: "" },
+    turn: "p1",
+    buffer: "",
+    logs: { p1: [], p2: [] },
+    radarUsed: { p1: false, p2: false },
+    bluffUsed: { p1: false, p2: false },
+    pendingBluff: null,
+    winner: null,
+    scored: false
+  }
 };
 
 CHALLENGE_SCHEMES.forEach((s) => {
@@ -276,8 +449,28 @@ CHALLENGE_SCHEMES.forEach((s) => {
 });
 
 const els = {
+  curtain: document.getElementById("privacyCurtain"),
+  curtainTargetName: document.getElementById("curtainTargetName"),
+  curtainReason: document.getElementById("curtainReason"),
+  liftCurtainBtn: document.getElementById("liftCurtainBtn"),
+  turnOffCurtainBtn: document.getElementById("turnOffCurtainBtn"),
+  privacyToggle: document.getElementById("privacyToggle"),
+  soundToggle: document.getElementById("soundToggle"),
+
+  hubP1NameLabel: document.getElementById("hubP1NameLabel"),
+  hubP2NameLabel: document.getElementById("hubP2NameLabel"),
+  hubP1Score: document.getElementById("hubP1Score"),
+  hubP2Score: document.getElementById("hubP2Score"),
+  hubRoundTag: document.getElementById("hubRoundTag"),
+  hubLeaderLabel: document.getElementById("hubLeaderLabel"),
+  resetSeriesBtn: document.getElementById("resetSeriesBtn"),
+
   setupPanel: document.getElementById("setupPanel"),
   arenaMain: document.getElementById("arenaMain"),
+  duelSection: document.getElementById("duelSection"),
+  bombSection: document.getElementById("bombSection"),
+  codeSection: document.getElementById("codeSection"),
+
   p1NameInput: document.getElementById("p1NameInput"),
   p2NameInput: document.getElementById("p2NameInput"),
   customBudgetInput: document.getElementById("customBudgetInput"),
@@ -348,8 +541,26 @@ const els = {
   sumP2Items: document.getElementById("sumP2Items"),
   sumSkippedCount: document.getElementById("sumSkippedCount"),
   closeSummaryBtn: document.getElementById("closeSummaryBtn"),
-  playAgainBtn: document.getElementById("playAgainBtn")
+  playAgainBtn: document.getElementById("playAgainBtn"),
+
+  duelRangeSelect: document.getElementById("duelRangeSelect"),
+  duelResetBtn: document.getElementById("duelResetBtn"),
+  duelBody: document.getElementById("duelBody"),
+
+  bombResetBtn: document.getElementById("bombResetBtn"),
+  bombBody: document.getElementById("bombBody"),
+
+  codeResetBtn: document.getElementById("codeResetBtn"),
+  codeBody: document.getElementById("codeBody")
 };
+
+function getPlayerName(key) {
+  return key === "p1" ? state.p1Name : state.p2Name;
+}
+
+function otherKey(key) {
+  return key === "p1" ? "p2" : "p1";
+}
 
 function formatINR(num) {
   return "₹" + Number(num).toLocaleString("en-IN");
@@ -364,6 +575,133 @@ function shuffleArray(arr) {
   return copy;
 }
 
+// =========================================================
+// HUB PRIVACY CURTAIN, SOUND & SERIES SCOREBOARD
+// =========================================================
+function triggerCurtain(targetPlayerKey, reason, afterLift) {
+  if (!state.privacyCurtainEnabled) {
+    if (typeof afterLift === "function") afterLift();
+    return;
+  }
+  state.curtainAction = afterLift || null;
+  els.curtainTargetName.textContent = getPlayerName(targetPlayerKey);
+  els.curtainReason.textContent = reason;
+  els.curtain.classList.remove("hidden");
+}
+
+els.liftCurtainBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  els.curtain.classList.add("hidden");
+  const fn = state.curtainAction;
+  state.curtainAction = null;
+  if (typeof fn === "function") fn();
+});
+
+els.turnOffCurtainBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  state.privacyCurtainEnabled = false;
+  els.privacyToggle.checked = false;
+  els.curtain.classList.add("hidden");
+  const fn = state.curtainAction;
+  state.curtainAction = null;
+  if (typeof fn === "function") fn();
+});
+
+els.privacyToggle.addEventListener("change", (e) => {
+  SoundFX.tick();
+  state.privacyCurtainEnabled = e.target.checked;
+});
+
+els.soundToggle.addEventListener("change", (e) => {
+  SoundFX.setEnabled(e.target.checked);
+  if (e.target.checked) SoundFX.tick();
+});
+
+function awardSeriesPoint(winnerKey) {
+  if (state.seriesWinner) return;
+  state.seriesScores[winnerKey] += 1;
+  const targetWins = state.seriesFormat === "bo3" ? 2 : state.seriesFormat === "bo5" ? 3 : Infinity;
+  if (state.seriesScores[winnerKey] >= targetWins) {
+    state.seriesWinner = winnerKey;
+    SoundFX.win();
+  } else {
+    state.seriesRound += 1;
+    SoundFX.lock();
+  }
+  renderHubScoreboard();
+}
+
+function renderHubScoreboard() {
+  els.hubP1NameLabel.textContent = state.p1Name;
+  els.hubP2NameLabel.textContent = state.p2Name;
+  els.hubP1Score.textContent = state.seriesScores.p1;
+  els.hubP2Score.textContent = state.seriesScores.p2;
+
+  const fmtLabel = state.seriesFormat === "free" ? "Free Play" : state.seriesFormat === "bo3" ? "Best of 3" : "Best of 5";
+  if (state.seriesWinner) {
+    els.hubRoundTag.textContent = `${fmtLabel} • Final`;
+    els.hubLeaderLabel.textContent = `${getPlayerName(state.seriesWinner)} Wins Series!`;
+  } else {
+    els.hubRoundTag.textContent = `Round ${state.seriesRound} • ${fmtLabel}`;
+    if (state.seriesScores.p1 === state.seriesScores.p2) {
+      els.hubLeaderLabel.textContent = "Even Series";
+    } else if (state.seriesScores.p1 > state.seriesScores.p2) {
+      els.hubLeaderLabel.textContent = `${state.p1Name} leads ${state.seriesScores.p1}–${state.seriesScores.p2}`;
+    } else {
+      els.hubLeaderLabel.textContent = `${state.p2Name} leads ${state.seriesScores.p2}–${state.seriesScores.p1}`;
+    }
+  }
+}
+
+document.querySelectorAll(".series-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    SoundFX.tick();
+    state.seriesFormat = btn.dataset.series;
+    state.seriesScores = { p1: 0, p2: 0 };
+    state.seriesRound = 1;
+    state.seriesWinner = null;
+    document.querySelectorAll(".series-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderHubScoreboard();
+  });
+});
+
+els.resetSeriesBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  state.seriesScores = { p1: 0, p2: 0 };
+  state.seriesRound = 1;
+  state.seriesWinner = null;
+  renderHubScoreboard();
+});
+
+function switchHubMode(modeName) {
+  state.activeMode = modeName;
+  document.querySelectorAll(".hub-mode-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mode === modeName);
+  });
+
+  const isAuction = modeName === "auction";
+  const inSetup = !els.setupPanel.classList.contains("hidden");
+  els.setupPanel.classList.toggle("hidden", !(isAuction && inSetup));
+  els.arenaMain.classList.toggle("hidden", !(isAuction && !inSetup));
+  els.duelSection.classList.toggle("hidden", modeName !== "duel");
+  els.bombSection.classList.toggle("hidden", modeName !== "bombchip");
+  els.codeSection.classList.toggle("hidden", modeName !== "codebreaker");
+
+  if (modeName === "duel") renderDuel();
+  if (modeName === "bombchip") renderBombChip();
+  if (modeName === "codebreaker") renderCodeBreaker();
+}
+
+document.querySelectorAll(".hub-mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    SoundFX.tick();
+    switchHubMode(btn.dataset.mode);
+  });
+});
+
+// =========================================================
+// MODE 01: SPOKEN AUCTION
+// =========================================================
 function renderSchemeCards() {
   els.challengeCards.innerHTML = CHALLENGE_SCHEMES.map((scheme) => {
     const count = state.quotas[scheme.id] || 0;
@@ -452,15 +790,9 @@ function createBlindUniquePool() {
 }
 
 function drawNextBlindUniqueItem() {
-  if (state.revealedDeck.length >= state.totalRoundSlots) {
-    return null;
-  }
-
+  if (state.revealedDeck.length >= state.totalRoundSlots) return null;
   state.pool = state.pool.filter((item) => !state.seenKeys.has(item.uniqueKey));
-  if (state.pool.length === 0) {
-    return null;
-  }
-
+  if (state.pool.length === 0) return null;
   const randomIdx = Math.floor(Math.random() * state.pool.length);
   const [drawn] = state.pool.splice(randomIdx, 1);
   state.seenKeys.add(drawn.uniqueKey);
@@ -470,6 +802,7 @@ function drawNextBlindUniqueItem() {
 
 document.querySelectorAll(".theme-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
+    SoundFX.tick();
     document.querySelectorAll(".theme-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     document.body.className = btn.dataset.theme;
@@ -478,6 +811,7 @@ document.querySelectorAll(".theme-btn").forEach((btn) => {
 
 document.querySelectorAll("#budgetPresets .chip").forEach((chip) => {
   chip.addEventListener("click", () => {
+    SoundFX.tick();
     document.querySelectorAll("#budgetPresets .chip").forEach((c) => c.classList.remove("active"));
     chip.classList.add("active");
     els.customBudgetInput.value = chip.dataset.budget;
@@ -492,6 +826,7 @@ els.customBudgetInput.addEventListener("input", () => {
 
 document.querySelectorAll(".mini-preset").forEach((btn) => {
   btn.addEventListener("click", () => {
+    SoundFX.tick();
     els.maxRoundItemsInput.value = btn.dataset.cap;
     updateSetupSummary();
   });
@@ -502,6 +837,7 @@ els.maxRoundItemsInput.addEventListener("input", updateSetupSummary);
 els.challengeCards.addEventListener("click", (e) => {
   const btn = e.target.closest(".step-btn");
   if (!btn) return;
+  SoundFX.tick();
   const id = btn.dataset.id;
   const scheme = CHALLENGE_SCHEMES.find((s) => s.id === id);
   if (!scheme) return;
@@ -534,19 +870,15 @@ els.challengeCards.addEventListener("input", (e) => {
 });
 
 els.clearQuotasBtn.addEventListener("click", () => {
-  CHALLENGE_SCHEMES.forEach((s) => {
-    state.quotas[s.id] = 0;
-  });
+  SoundFX.tick();
+  CHALLENGE_SCHEMES.forEach((s) => { state.quotas[s.id] = 0; });
   renderSchemeCards();
 });
 
 els.quick20MixBtn.addEventListener("click", () => {
-  CHALLENGE_SCHEMES.forEach((s) => {
-    state.quotas[s.id] = 0;
-  });
-  CHALLENGE_SCHEMES.slice(0, 5).forEach((s) => {
-    state.quotas[s.id] = 4;
-  });
+  SoundFX.tick();
+  CHALLENGE_SCHEMES.forEach((s) => { state.quotas[s.id] = 0; });
+  CHALLENGE_SCHEMES.slice(0, 5).forEach((s) => { state.quotas[s.id] = 4; });
   els.maxRoundItemsInput.value = 20;
   renderSchemeCards();
 });
@@ -559,6 +891,7 @@ els.startAuctionBtn.addEventListener("click", () => {
     return;
   }
   els.setupValidationMsg.classList.add("hidden");
+  SoundFX.lock();
 
   const budget = Math.max(5, parseInt(els.customBudgetInput.value, 10) || 50);
 
@@ -583,17 +916,25 @@ els.startAuctionBtn.addEventListener("click", () => {
   els.arenaMain.classList.remove("hidden");
   els.summaryModal.classList.add("hidden");
 
+  renderHubScoreboard();
   renderAll();
 });
 
 els.resetMatchBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  state.p1Name = els.p1NameInput.value.trim() || "Player 1";
+  state.p2Name = els.p2NameInput.value.trim() || "Player 2";
   els.arenaMain.classList.add("hidden");
   els.summaryModal.classList.add("hidden");
-  els.setupPanel.classList.remove("hidden");
-  renderSchemeCards();
+  if (state.activeMode === "auction") {
+    els.setupPanel.classList.remove("hidden");
+    renderSchemeCards();
+  }
+  renderHubScoreboard();
 });
 
 els.playAgainBtn.addEventListener("click", () => {
+  SoundFX.tick();
   els.summaryModal.classList.add("hidden");
   els.arenaMain.classList.add("hidden");
   els.setupPanel.classList.remove("hidden");
@@ -612,6 +953,7 @@ function getDefaultStartingBid(budget) {
 
 document.querySelectorAll(".leader-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
+    SoundFX.tick();
     state.leadingPlayer = btn.dataset.leader;
     updateBidUI();
   });
@@ -619,6 +961,7 @@ document.querySelectorAll(".leader-btn").forEach((btn) => {
 
 document.querySelectorAll(".inc-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
+    SoundFX.tick();
     state.currentBid += parseInt(btn.dataset.add, 10);
     els.exactBidInput.value = state.currentBid;
     updateBidUI();
@@ -638,6 +981,7 @@ els.sellToP2Btn.addEventListener("click", () => handleSale("p2"));
 
 els.skipItemBtn.addEventListener("click", () => {
   if (state.currentIndex >= state.revealedDeck.length) return;
+  SoundFX.tick();
   state.history.push({
     index: state.currentIndex,
     item: state.revealedDeck[state.currentIndex],
@@ -649,6 +993,7 @@ els.skipItemBtn.addEventListener("click", () => {
 
 els.undoLastBtn.addEventListener("click", () => {
   if (state.history.length === 0) return;
+  SoundFX.tick();
   const last = state.history.pop();
   if (last.status === "p1") state.p1Balance += last.price;
   if (last.status === "p2") state.p2Balance += last.price;
@@ -670,6 +1015,7 @@ els.undoLastBtn.addEventListener("click", () => {
 
 document.querySelectorAll(".tab-btn").forEach((tab) => {
   tab.addEventListener("click", () => {
+    SoundFX.tick();
     document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
     tab.classList.add("active");
     const target = tab.dataset.tab;
@@ -684,6 +1030,7 @@ function handleSale(playerKey) {
   const avail = playerKey === "p1" ? state.p1Balance : state.p2Balance;
   if (price > avail) return;
 
+  SoundFX.lock();
   if (playerKey === "p1") state.p1Balance -= price;
   else state.p2Balance -= price;
 
@@ -913,4 +1260,684 @@ function openSummaryModal() {
   els.summaryModal.classList.remove("hidden");
 }
 
+// =========================================================
+// MODE 02: SECRET NUMBER DUEL
+// =========================================================
+function resetDuel(nextMax) {
+  const maxVal = nextMax || state.duel.rangeMax;
+  state.duel = {
+    rangeMax: maxVal,
+    phase: "setup",
+    setupPlayer: "p1",
+    secrets: { p1: null, p2: null },
+    turn: "p1",
+    bounds: {
+      p1: { min: 1, max: maxVal },
+      p2: { min: 1, max: maxVal }
+    },
+    lastNote: "Lock secret numbers to start the duel.",
+    radarUsed: { p1: false, p2: false },
+    bluffUsed: { p1: false, p2: false },
+    pendingBluff: null,
+    winner: null,
+    scored: false
+  };
+}
+
+function getTempTag(guess, secret, maxVal) {
+  const ratio = Math.abs(guess - secret) / maxVal;
+  if (ratio <= 0.02) return "Blazing Hot 🔥";
+  if (ratio <= 0.08) return "Warm ☀️";
+  if (ratio <= 0.22) return "Cool 🌤️";
+  return "Ice Cold ❄️";
+}
+
+els.duelRangeSelect.addEventListener("change", (e) => {
+  SoundFX.tick();
+  resetDuel(Number(e.target.value));
+  renderDuel();
+});
+
+els.duelResetBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  resetDuel(state.duel.rangeMax);
+  renderDuel();
+});
+
+function renderDuel() {
+  const d = state.duel;
+  els.duelRangeSelect.value = String(d.rangeMax);
+
+  if (d.phase === "setup") {
+    const p = d.setupPlayer;
+    els.duelBody.innerHTML = `
+      <div class="sub-panel">
+        <span class="pill-tag">LOCK-IN • ${getPlayerName(p).toUpperCase()}</span>
+        <h3>Set Secret Number (1 – ${d.rangeMax.toLocaleString()})</h3>
+        <div class="action-row">
+          <input type="number" id="duelSecretInput" min="1" max="${d.rangeMax}" placeholder="1..${d.rangeMax}" value="${d.secrets[p] ?? ""}" />
+          <button type="button" id="duelRandBtn" class="btn btn-ghost">Random Number</button>
+          <button type="button" id="duelLockBtn" class="btn btn-primary">Lock Secret</button>
+        </div>
+        <div class="peek-pill" id="duelSetupPeek">
+          <span class="quota-tip">Hold to Peek:</span>
+          <span class="peek-val" id="duelSetupPeekVal">••••••</span>
+        </div>
+        <div class="notice-box">
+          ${state.p1Name}: ${d.secrets.p1 !== null ? "Locked ✓" : "Waiting"} • ${state.p2Name}: ${d.secrets.p2 !== null ? "Locked ✓" : "Waiting"}
+        </div>
+      </div>
+    `;
+
+    const inp = document.getElementById("duelSecretInput");
+    const peekEl = document.getElementById("duelSetupPeek");
+    const peekVal = document.getElementById("duelSetupPeekVal");
+
+    document.getElementById("duelRandBtn").addEventListener("click", () => {
+      SoundFX.tick();
+      const val = Math.floor(Math.random() * d.rangeMax) + 1;
+      inp.value = val;
+      d.secrets[p] = val;
+    });
+
+    const reveal = () => { peekVal.textContent = String(d.secrets[p] ?? (Number(inp.value) || "None")); };
+    const hide = () => { peekVal.textContent = "••••••"; };
+    peekEl.addEventListener("pointerdown", reveal);
+    peekEl.addEventListener("pointerup", hide);
+    peekEl.addEventListener("pointerleave", hide);
+
+    document.getElementById("duelLockBtn").addEventListener("click", () => {
+      const n = Number(inp.value);
+      if (!Number.isInteger(n) || n < 1 || n > d.rangeMax) {
+        SoundFX.boom();
+        alert(`Enter a whole number between 1 and ${d.rangeMax}.`);
+        return;
+      }
+      SoundFX.lock();
+      d.secrets[p] = n;
+      if (p === "p1") {
+        d.setupPlayer = "p2";
+        triggerCurtain("p2", `Pass the device to ${state.p2Name} to lock their secret number.`, renderDuel);
+      } else {
+        d.phase = "play";
+        d.turn = "p1";
+        triggerCurtain("p1", `Both secrets are locked! Pass the device to ${state.p1Name} to guess.`, renderDuel);
+      }
+    });
+    return;
+  }
+
+  const guesser = d.turn;
+  const defender = otherKey(guesser);
+  const b = d.bounds[defender];
+
+  let bluffDisclosure = "";
+  if (d.pendingBluff && d.pendingBluff.target === guesser && !d.pendingBluff.shown) {
+    bluffDisclosure = `<div class="notice-box warn">Bluff Shield Disclosure: ${getPlayerName(d.pendingBluff.by)} ${d.pendingBluff.text}!</div>`;
+    d.pendingBluff.shown = true;
+  }
+
+  els.duelBody.innerHTML = `
+    <div class="two-col-mode">
+      <div class="sub-panel">
+        <span class="pill-tag">TURN • ${getPlayerName(guesser).toUpperCase()}</span>
+        <h3>Guess ${getPlayerName(defender)}'s Secret</h3>
+        <p class="cap-help">Narrowed range: <strong>${b.min.toLocaleString()} – ${b.max.toLocaleString()}</strong></p>
+
+        <div class="action-row">
+          <input type="number" id="duelGuessInput" min="${b.min}" max="${b.max}" placeholder="${b.min}..${b.max}" ${d.winner ? "disabled" : ""} />
+          <button type="button" id="duelGuessBtn" class="btn btn-primary" ${d.winner ? "disabled" : ""}>Submit Guess</button>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="duelRadarBtn" class="btn btn-xs" ${d.winner || d.radarUsed[guesser] ? "disabled" : ""}>
+            Radar Scan (${d.radarUsed[guesser] ? "Used" : "1/game"})
+          </button>
+          <button type="button" id="duelBluffBtn" class="btn btn-xs" ${d.winner || d.bluffUsed[guesser] ? "disabled" : ""}>
+            Bluff Shield (${d.bluffUsed[guesser] ? "Used" : "1/game"})
+          </button>
+        </div>
+
+        ${bluffDisclosure}
+        <div class="notice-box ${d.winner ? "win" : ""}">${d.lastNote}</div>
+      </div>
+
+      <div class="sub-panel">
+        <h3>Your Secret &amp; Opponent Bounds</h3>
+        <div class="peek-pill" id="duelPlayPeek">
+          <span class="quota-tip">Hold Your Secret (${getPlayerName(guesser)}):</span>
+          <span class="peek-val" id="duelPlayPeekVal">••••••</span>
+        </div>
+        <div class="notice-box">
+          <strong>${getPlayerName(defender)}'s range on your secret:</strong><br/>
+          ${d.bounds[guesser].min.toLocaleString()} – ${d.bounds[guesser].max.toLocaleString()}
+        </div>
+        <div class="notice-box">
+          • <strong>Radar Scan (1/game):</strong> Shows whether target secret is in lower or upper half of current range.<br/>
+          • <strong>Bluff Shield (1/game):</strong> Projects a decoy temperature cue, disclosed at start of opponent's next turn.
+        </div>
+      </div>
+    </div>
+  `;
+
+  const pPeek = document.getElementById("duelPlayPeek");
+  const pPeekVal = document.getElementById("duelPlayPeekVal");
+  if (pPeek && pPeekVal) {
+    pPeek.addEventListener("pointerdown", () => { pPeekVal.textContent = String(d.secrets[guesser]); });
+    pPeek.addEventListener("pointerup", () => { pPeekVal.textContent = "••••••"; });
+    pPeek.addEventListener("pointerleave", () => { pPeekVal.textContent = "••••••"; });
+  }
+
+  document.getElementById("duelGuessBtn")?.addEventListener("click", () => {
+    if (d.winner) return;
+    const g = Number(document.getElementById("duelGuessInput").value);
+    if (!Number.isInteger(g) || g < 1 || g > d.rangeMax) {
+      alert(`Enter an integer between 1 and ${d.rangeMax}.`);
+      return;
+    }
+    const targetSecret = d.secrets[defender];
+    if (g === targetSecret) {
+      d.winner = guesser;
+      d.lastNote = `🎯 ${getPlayerName(guesser)} guessed ${g} and won the duel! (P1: ${d.secrets.p1}, P2: ${d.secrets.p2})`;
+      if (!d.scored) {
+        d.scored = true;
+        awardSeriesPoint(guesser);
+      }
+      renderDuel();
+      return;
+    }
+
+    SoundFX.tick();
+    if (g < targetSecret) b.min = Math.max(b.min, g + 1);
+    else b.max = Math.min(b.max, g - 1);
+
+    const temp = getTempTag(g, targetSecret, d.rangeMax);
+    d.lastNote = `${getPlayerName(guesser)} guessed ${g} → ${g < targetSecret ? "Higher" : "Lower"} (${temp}). Range: ${b.min}–${b.max}.`;
+    d.turn = defender;
+    triggerCurtain(defender, `Pass the device to ${getPlayerName(defender)} for their guess.`, renderDuel);
+  });
+
+  document.getElementById("duelRadarBtn")?.addEventListener("click", () => {
+    if (d.winner || d.radarUsed[guesser]) return;
+    SoundFX.scan();
+    d.radarUsed[guesser] = true;
+    const mid = Math.floor((b.min + b.max) / 2);
+    const halfText = d.secrets[defender] <= mid ? `Lower half (${b.min}–${mid})` : `Upper half (${mid + 1}–${b.max})`;
+    d.lastNote = `📡 Radar Scan: ${getPlayerName(defender)}'s secret is in ${halfText}.`;
+    renderDuel();
+  });
+
+  document.getElementById("duelBluffBtn")?.addEventListener("click", () => {
+    if (d.winner || d.bluffUsed[guesser]) return;
+    SoundFX.scan();
+    d.bluffUsed[guesser] = true;
+    const decoy = d.secrets[defender] > d.rangeMax / 2 ? "Ice Cold ❄️" : "Blazing Hot 🔥";
+    d.pendingBluff = {
+      by: guesser,
+      target: defender,
+      text: `projected a decoy ${decoy} signal`,
+      shown: false
+    };
+    d.lastNote = `🛡️ Bluff Shield deployed by ${getPlayerName(guesser)} (${decoy} decoy). Disclosed next turn!`;
+    d.turn = defender;
+    triggerCurtain(defender, `Pass the device to ${getPlayerName(defender)}—Bluff Shield used.`, renderDuel);
+  });
+}
+
+// =========================================================
+// MODE 03: BOMB CHIP (3x3)
+// =========================================================
+function resetBomb() {
+  state.bomb = {
+    phase: "setup",
+    setupPlayer: "p1",
+    bombs: { p1: [], p2: [] },
+    flippedOn: { p1: [], p2: [] },
+    turn: "p1",
+    radarUsed: { p1: false, p2: false },
+    swapUsed: { p1: false, p2: false },
+    lastEvent: "Each player hides 3 bomb chips on their 3×3 grid.",
+    winner: null,
+    scored: false
+  };
+}
+
+els.bombResetBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  resetBomb();
+  renderBombChip();
+});
+
+function gridCounts(ownerKey) {
+  const flipped = state.bomb.flippedOn[ownerKey];
+  const bombs = state.bomb.bombs[ownerKey];
+  const bombsHit = flipped.filter((idx) => bombs.includes(idx)).length;
+  const safeFlipped = flipped.filter((idx) => !bombs.includes(idx)).length;
+  return { bombsHit, safeFlipped };
+}
+
+function renderBombChip() {
+  const b = state.bomb;
+
+  if (b.phase === "setup") {
+    const p = b.setupPlayer;
+    const chosen = b.bombs[p];
+
+    els.bombBody.innerHTML = `
+      <div class="sub-panel">
+        <span class="pill-tag">ARM BOMBS • ${getPlayerName(p).toUpperCase()}</span>
+        <h3>Pick 3 Secret Bomb Chips (${chosen.length}/3)</h3>
+        <div class="bomb-board">
+          ${Array.from({ length: 9 }, (_, i) => {
+            const armed = chosen.includes(i);
+            return `<button type="button" class="bomb-tile ${armed ? "armed" : ""}" data-setup-cell="${i}">
+              <span>#${i + 1}</span>
+              <small>${armed ? "💣 BOMB" : "SAFE"}</small>
+            </button>`;
+          }).join("")}
+        </div>
+        <button type="button" id="bombLockBtn" class="btn btn-primary" ${chosen.length !== 3 ? "disabled" : ""}>
+          Lock 3 Bombs for ${getPlayerName(p)}
+        </button>
+      </div>
+    `;
+
+    els.bombBody.querySelectorAll("[data-setup-cell]").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        SoundFX.tick();
+        const idx = Number(tile.dataset.setupCell);
+        if (b.bombs[p].includes(idx)) {
+          b.bombs[p] = b.bombs[p].filter((x) => x !== idx);
+        } else if (b.bombs[p].length < 3) {
+          b.bombs[p] = [...b.bombs[p], idx];
+        }
+        renderBombChip();
+      });
+    });
+
+    document.getElementById("bombLockBtn")?.addEventListener("click", () => {
+      if (b.bombs[p].length !== 3) return;
+      SoundFX.lock();
+      if (p === "p1") {
+        b.setupPlayer = "p2";
+        triggerCurtain("p2", `Pass the device to ${state.p2Name} to place 3 secret bombs.`, renderBombChip);
+      } else {
+        b.phase = "play";
+        b.turn = "p1";
+        b.lastEvent = `Match live! ${state.p1Name} flips a chip on ${state.p2Name}'s 3×3 grid.`;
+        triggerCurtain("p1", `Both grids armed! Pass the device to ${state.p1Name}.`, renderBombChip);
+      }
+    });
+    return;
+  }
+
+  const attacker = b.turn;
+  const targetOwner = otherKey(attacker);
+  const p1c = gridCounts("p1");
+  const p2c = gridCounts("p2");
+
+  els.bombBody.innerHTML = `
+    <div class="two-col-mode">
+      <div class="sub-panel">
+        <span class="pill-tag">TURN • ${getPlayerName(attacker).toUpperCase()}</span>
+        <h3>Flip a Chip on ${getPlayerName(targetOwner)}'s Grid</h3>
+
+        <div class="action-row">
+          <button type="button" id="bombRadarBtn" class="btn btn-xs" ${b.winner || b.radarUsed[attacker] ? "disabled" : ""}>
+            Radar Ping (${b.radarUsed[attacker] ? "Used" : "1/match"})
+          </button>
+          <button type="button" id="bombSwapBtn" class="btn btn-xs" ${b.winner || b.swapUsed[attacker] ? "disabled" : ""}>
+            Swap Trap (${b.swapUsed[attacker] ? "Used" : "1/match"})
+          </button>
+        </div>
+
+        <div class="bomb-board">
+          ${Array.from({ length: 9 }, (_, i) => {
+            const isFlipped = b.flippedOn[targetOwner].includes(i);
+            const isBomb = b.bombs[targetOwner].includes(i);
+            let cls = "bomb-tile";
+            let txt = "?";
+            if (isFlipped) {
+              cls += isBomb ? " boom" : " safe";
+              txt = isBomb ? "💥 BOMB" : "✓ SAFE";
+            }
+            return `<button type="button" class="${cls}" data-flip-cell="${i}" ${b.winner || isFlipped ? "disabled" : ""}>
+              <span>#${i + 1}</span>
+              <small>${txt}</small>
+            </button>`;
+          }).join("")}
+        </div>
+
+        <div class="notice-box ${b.winner ? "win" : ""}">${b.lastEvent}</div>
+      </div>
+
+      <div class="sub-panel">
+        <h3>Grid Status &amp; Win Rules</h3>
+        <div class="notice-box">
+          <strong>${state.p1Name}'s Grid:</strong> ${p1c.bombsHit}/3 Bombs Hit • ${p1c.safeFlipped}/6 Safe Flipped<br/>
+          <strong>${state.p2Name}'s Grid:</strong> ${p2c.bombsHit}/3 Bombs Hit • ${p2c.safeFlipped}/6 Safe Flipped
+        </div>
+        <div class="notice-box">
+          • <strong>3-Bomb Loss:</strong> Hitting 3 bombs on opponent's grid loses the match (opponent wins).<br/>
+          • <strong>6-Safe Clean Sweep:</strong> Flipping all 6 safe chips wins immediately.<br/>
+          • <strong>Radar Ping (1/match):</strong> Counts unflipped bombs in Top (#1–#3) &amp; Bottom (#7–#9) rows.<br/>
+          • <strong>Swap Trap (1/match):</strong> Swaps one unflipped bomb with one unflipped safe chip on your own grid.
+        </div>
+      </div>
+    </div>
+  `;
+
+  els.bombBody.querySelectorAll("[data-flip-cell]").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      if (b.winner) return;
+      const idx = Number(tile.dataset.flipCell);
+      if (b.flippedOn[targetOwner].includes(idx)) return;
+
+      b.flippedOn[targetOwner].push(idx);
+      const hitBomb = b.bombs[targetOwner].includes(idx);
+      if (hitBomb) {
+        SoundFX.boom();
+        b.lastEvent = `💥 ${getPlayerName(attacker)} hit a BOMB on #${idx + 1}!`;
+      } else {
+        SoundFX.tick();
+        b.lastEvent = `✓ ${getPlayerName(attacker)} flipped #${idx + 1} — Safe!`;
+      }
+
+      let ended = false;
+      for (const owner of ["p1", "p2"]) {
+        const stCount = gridCounts(owner);
+        const flipper = otherKey(owner);
+        if (stCount.bombsHit >= 3) {
+          b.winner = owner;
+          b.lastEvent = `3rd bomb hit on ${getPlayerName(owner)}'s grid! ${getPlayerName(owner)} wins!`;
+          ended = true;
+          break;
+        }
+        if (stCount.safeFlipped >= 6) {
+          b.winner = flipper;
+          b.lastEvent = `🌟 Clean Sweep! ${getPlayerName(flipper)} cleared 6 safe chips and wins!`;
+          ended = true;
+          break;
+        }
+      }
+
+      if (ended) {
+        if (!b.scored) {
+          b.scored = true;
+          awardSeriesPoint(b.winner);
+        }
+        renderBombChip();
+      } else {
+        b.turn = targetOwner;
+        triggerCurtain(targetOwner, `Pass the device to ${getPlayerName(targetOwner)} for their flip.`, renderBombChip);
+      }
+    });
+  });
+
+  document.getElementById("bombRadarBtn")?.addEventListener("click", () => {
+    if (b.winner || b.radarUsed[attacker]) return;
+    SoundFX.scan();
+    b.radarUsed[attacker] = true;
+    const unflipped = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => !b.flippedOn[targetOwner].includes(i));
+    const topB = unflipped.filter((i) => i < 3 && b.bombs[targetOwner].includes(i)).length;
+    const botB = unflipped.filter((i) => i >= 6 && b.bombs[targetOwner].includes(i)).length;
+    b.lastEvent = `📡 Radar Ping: ${topB} unflipped bomb(s) in Top Row (#1–#3), ${botB} in Bottom Row (#7–#9).`;
+    renderBombChip();
+  });
+
+  document.getElementById("bombSwapBtn")?.addEventListener("click", () => {
+    if (b.winner || b.swapUsed[attacker]) return;
+    const myBombs = b.bombs[attacker].filter((i) => !b.flippedOn[attacker].includes(i));
+    const mySafe = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(
+      (i) => !b.bombs[attacker].includes(i) && !b.flippedOn[attacker].includes(i)
+    );
+    if (!myBombs.length || !mySafe.length) {
+      alert("Need an unflipped bomb and an unflipped safe chip on your own grid to swap.");
+      return;
+    }
+    SoundFX.lock();
+    b.swapUsed[attacker] = true;
+    const moveBomb = myBombs[0];
+    const moveSafe = mySafe[0];
+    b.bombs[attacker] = b.bombs[attacker].filter((x) => x !== moveBomb).concat(moveSafe);
+    b.lastEvent = `🔄 ${getPlayerName(attacker)} used Swap Trap on their own grid!`;
+    renderBombChip();
+  });
+}
+
+// =========================================================
+// MODE 04: CODE BREAKER (0000 - 9999)
+// =========================================================
+function resetCode() {
+  state.code = {
+    phase: "setup",
+    setupPlayer: "p1",
+    pins: { p1: "", p2: "" },
+    turn: "p1",
+    buffer: "",
+    logs: { p1: [], p2: [] },
+    radarUsed: { p1: false, p2: false },
+    bluffUsed: { p1: false, p2: false },
+    pendingBluff: null,
+    winner: null,
+    scored: false
+  };
+}
+
+els.codeResetBtn.addEventListener("click", () => {
+  SoundFX.tick();
+  resetCode();
+  renderCodeBreaker();
+});
+
+function scorePin(guess, secret) {
+  let exact = 0;
+  const sMap = {};
+  const gMap = {};
+  for (let i = 0; i < 4; i++) {
+    if (guess[i] === secret[i]) exact += 1;
+    else {
+      sMap[secret[i]] = (sMap[secret[i]] || 0) + 1;
+      gMap[guess[i]] = (gMap[guess[i]] || 0) + 1;
+    }
+  }
+  let close = 0;
+  Object.keys(gMap).forEach((d) => {
+    if (sMap[d]) close += Math.min(sMap[d], gMap[d]);
+  });
+  return { exact, close };
+}
+
+function renderCodeBreaker() {
+  const c = state.code;
+
+  if (c.phase === "setup") {
+    const p = c.setupPlayer;
+    els.codeBody.innerHTML = `
+      <div class="sub-panel">
+        <span class="pill-tag">LOCK PIN • ${getPlayerName(p).toUpperCase()}</span>
+        <h3>Set Secret 4-Digit PIN (0000–9999)</h3>
+        <div class="action-row">
+          <input type="password" id="codeSecretInput" maxlength="4" inputmode="numeric" placeholder="0000" value="${c.pins[p]}" style="width:120px;letter-spacing:0.22em;font-family:var(--font-mono);" />
+          <button type="button" id="codeRandBtn" class="btn btn-ghost">Random PIN</button>
+          <button type="button" id="codeLockBtn" class="btn btn-primary">Lock PIN</button>
+        </div>
+        <div class="notice-box">
+          ${state.p1Name}: ${c.pins.p1.length === 4 ? "Locked ✓" : "Waiting"} • ${state.p2Name}: ${c.pins.p2.length === 4 ? "Locked ✓" : "Waiting"}
+        </div>
+      </div>
+    `;
+
+    const pinInp = document.getElementById("codeSecretInput");
+    document.getElementById("codeRandBtn").addEventListener("click", () => {
+      SoundFX.tick();
+      const rand = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      pinInp.value = rand;
+      c.pins[p] = rand;
+    });
+
+    document.getElementById("codeLockBtn").addEventListener("click", () => {
+      const val = (pinInp.value || "").trim();
+      if (!/^\d{4}$/.test(val)) {
+        SoundFX.boom();
+        alert("Enter 4 digits (0000–9999).");
+        return;
+      }
+      SoundFX.lock();
+      c.pins[p] = val;
+      if (p === "p1") {
+        c.setupPlayer = "p2";
+        triggerCurtain("p2", `Pass the device to ${state.p2Name} to lock their 4-digit PIN.`, renderCodeBreaker);
+      } else {
+        c.phase = "play";
+        c.turn = "p1";
+        c.buffer = "";
+        triggerCurtain("p1", `Both PINs locked! Pass the device to ${state.p1Name} to guess.`, renderCodeBreaker);
+      }
+    });
+    return;
+  }
+
+  const guesser = c.turn;
+  const defender = otherKey(guesser);
+  const myLogs = c.logs[guesser];
+
+  let bluffAlert = "";
+  if (c.pendingBluff && c.pendingBluff.target === guesser && !c.pendingBluff.shown) {
+    bluffAlert = `<div class="notice-box warn">Bluff Shield Disclosure: ${getPlayerName(c.pendingBluff.by)} faked ${c.pendingBluff.exact} Exact / ${c.pendingBluff.close} Close on their last turn!</div>`;
+    c.pendingBluff.shown = true;
+  }
+
+  els.codeBody.innerHTML = `
+    <div class="two-col-mode">
+      <div class="sub-panel">
+        <span class="pill-tag">TURN • ${getPlayerName(guesser).toUpperCase()}</span>
+        <h3>Crack ${getPlayerName(defender)}'s 4-Digit PIN</h3>
+
+        <div class="action-row">
+          <div class="pin-box">${c.buffer.padEnd(4, "•")}</div>
+          <input type="text" id="codeTextGuess" maxlength="4" inputmode="numeric" placeholder="Type 4 digits" value="${c.buffer}" style="width:125px;font-family:var(--font-mono);" ${c.winner ? "disabled" : ""} />
+        </div>
+
+        <div class="numpad">
+          ${["1","2","3","4","5","6","7","8","9","CLR","0","DEL"]
+            .map((k) => `<button type="button" class="num-key" data-numkey="${k}" ${c.winner ? "disabled" : ""}>${k}</button>`)
+            .join("")}
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="codeSubmitBtn" class="btn btn-primary" ${c.winner ? "disabled" : ""}>Submit PIN</button>
+          <button type="button" id="codeRadarBtn" class="btn btn-xs" ${c.winner || c.radarUsed[guesser] ? "disabled" : ""}>
+            Digit Radar (${c.radarUsed[guesser] ? "Used" : "1/match"})
+          </button>
+          <button type="button" id="codeBluffBtn" class="btn btn-xs" ${c.winner || c.bluffUsed[guesser] ? "disabled" : ""}>
+            Bluff Shield (${c.bluffUsed[guesser] ? "Used" : "1/match"})
+          </button>
+        </div>
+
+        ${bluffAlert}
+        ${c.winner ? `<div class="notice-box win">🔓 ${getPlayerName(c.winner)} cracked PIN ${c.pins[defender]}!</div>` : ""}
+      </div>
+
+      <div class="sub-panel">
+        <h3>${getPlayerName(guesser)}'s Hit Log</h3>
+        <p class="cap-help"><strong>Exact</strong> = right digit &amp; spot • <strong>Close</strong> = right digit, wrong spot.</p>
+        <div class="guess-log">
+          ${
+            myLogs.length
+              ? [...myLogs].reverse().map((row) => `
+                <div class="guess-row">
+                  <strong style="font-family:var(--font-mono);letter-spacing:0.14em;">${row.guess}</strong>
+                  <div style="display:flex;gap:6px;">
+                    <span class="hit-badge hit-exact">${row.exact} Exact</span>
+                    <span class="hit-badge hit-close">${row.close} Close</span>
+                  </div>
+                </div>
+              `).join("")
+              : `<div class="notice-box">No guesses yet.</div>`
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  const textInp = document.getElementById("codeTextGuess");
+  textInp?.addEventListener("input", (e) => {
+    c.buffer = e.target.value.replace(/\D/g, "").slice(0, 4);
+    const box = els.codeBody.querySelector(".pin-box");
+    if (box) box.textContent = c.buffer.padEnd(4, "•");
+  });
+
+  els.codeBody.querySelectorAll("[data-numkey]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (c.winner) return;
+      SoundFX.tick();
+      const k = btn.dataset.numkey;
+      if (k === "CLR") c.buffer = "";
+      else if (k === "DEL") c.buffer = c.buffer.slice(0, -1);
+      else if (c.buffer.length < 4) c.buffer += k;
+      renderCodeBreaker();
+    });
+  });
+
+  document.getElementById("codeSubmitBtn")?.addEventListener("click", () => {
+    if (c.winner) return;
+    const guess = (textInp?.value || c.buffer || "").trim();
+    if (!/^\d{4}$/.test(guess)) {
+      SoundFX.boom();
+      alert("Enter a 4-digit PIN (0000–9999).");
+      return;
+    }
+
+    const { exact, close } = scorePin(guess, c.pins[defender]);
+    c.logs[guesser].push({ guess, exact, close });
+    c.buffer = "";
+
+    if (exact === 4) {
+      c.winner = guesser;
+      if (!c.scored) {
+        c.scored = true;
+        awardSeriesPoint(guesser);
+      }
+      renderCodeBreaker();
+      return;
+    }
+
+    SoundFX.tick();
+    c.turn = defender;
+    triggerCurtain(defender, `Pass the device to ${getPlayerName(defender)} for their turn.`, renderCodeBreaker);
+  });
+
+  document.getElementById("codeRadarBtn")?.addEventListener("click", () => {
+    if (c.winner || c.radarUsed[guesser]) return;
+    SoundFX.scan();
+    c.radarUsed[guesser] = true;
+    const targetPin = c.pins[defender];
+    const sum = targetPin.split("").reduce((acc, ch) => acc + Number(ch), 0);
+    alert(`📡 Digit Radar on ${getPlayerName(defender)}'s PIN:
+• First digit: ${targetPin[0]}
+• Digit sum: ${sum} (${sum % 2 === 0 ? "Even" : "Odd"})`);
+    renderCodeBreaker();
+  });
+
+  document.getElementById("codeBluffBtn")?.addEventListener("click", () => {
+    if (c.winner || c.bluffUsed[guesser]) return;
+    SoundFX.scan();
+    c.bluffUsed[guesser] = true;
+    const fakeExact = Math.floor(Math.random() * 3) + 1;
+    const fakeClose = Math.max(0, 4 - fakeExact);
+    c.pendingBluff = {
+      by: guesser,
+      target: defender,
+      exact: fakeExact,
+      close: fakeClose,
+      shown: false
+    };
+    c.logs[guesser].push({ guess: "BLUFF", exact: fakeExact, close: fakeClose });
+    c.turn = defender;
+    triggerCurtain(defender, `Pass the device to ${getPlayerName(defender)}—Bluff Shield triggered!`, renderCodeBreaker);
+  });
+}
+
 renderSchemeCards();
+renderHubScoreboard();

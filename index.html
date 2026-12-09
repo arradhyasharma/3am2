@@ -3,11 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BidCraft Arena — No Repeat Items &amp; Blind Random Reveal</title>
+  <title>BidCraft Arena — Spoken Auction, Secret Number Duel, Bomb Chip &amp; Code Breaker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="theme-gold">
   <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Pass-Device Privacy Curtain -->
+  <div id="privacyCurtain" class="privacy-curtain hidden" role="dialog" aria-modal="true" aria-labelledby="curtainTitle">
+    <div class="curtain-card">
+      <span class="pill-tag">PASS &amp; PLAY PRIVACY SCREEN</span>
+      <h2 id="curtainTitle">Hand Device to <span id="curtainTargetName">Player 1</span></h2>
+      <p id="curtainReason">Secret values and tactics are hidden until you lift the curtain.</p>
+      <div class="curtain-actions">
+        <button type="button" id="liftCurtainBtn" class="btn btn-primary btn-lg">Lift Curtain</button>
+        <button type="button" id="turnOffCurtainBtn" class="btn btn-ghost">Disable Auto-Curtain</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Top Header -->
   <header class="topbar">
@@ -15,11 +28,19 @@
       <div class="brand-badge">BID</div>
       <div>
         <h1>BidCraft Arena</h1>
-        <p class="subtitle">2-Player Spoken Auction • Blind Random Reveal &amp; Zero Repeat Items</p>
+        <p class="subtitle">2-Player Arcade Hub • Spoken Auction, Secret Number Duel, Bomb Chip &amp; Code Breaker</p>
       </div>
     </div>
 
     <div class="topbar-controls">
+      <label class="toggle-pill" title="Show privacy curtain between secret setups and turns">
+        <input type="checkbox" id="privacyToggle" checked />
+        <span>Privacy Curtain</span>
+      </label>
+      <label class="toggle-pill" title="Synthesize sound effects via Web Audio API">
+        <input type="checkbox" id="soundToggle" checked />
+        <span>Sound FX</span>
+      </label>
       <div class="theme-switch" role="group" aria-label="Color Theme">
         <button type="button" class="theme-btn active" data-theme="theme-gold" title="Royal Velvet & Gold">Royal Gold</button>
         <button type="button" class="theme-btn" data-theme="theme-crimson" title="Grand Kitchen Crimson">Crimson</button>
@@ -29,7 +50,56 @@
     </div>
   </header>
 
-  <!-- Setup Panel -->
+  <!-- Hub Mode Switcher & Series Scoreboard -->
+  <section class="hub-bar">
+    <nav class="hub-modes" aria-label="Arcade Modes">
+      <button type="button" class="hub-mode-btn active" data-mode="auction">
+        <span class="hub-code">01</span>
+        <span>Spoken Auction</span>
+      </button>
+      <button type="button" class="hub-mode-btn" data-mode="duel">
+        <span class="hub-code">02</span>
+        <span>Secret Number Duel</span>
+      </button>
+      <button type="button" class="hub-mode-btn" data-mode="bombchip">
+        <span class="hub-code">03</span>
+        <span>Bomb Chip (3×3)</span>
+      </button>
+      <button type="button" class="hub-mode-btn" data-mode="codebreaker">
+        <span class="hub-code">04</span>
+        <span>Code Breaker</span>
+      </button>
+    </nav>
+
+    <aside class="series-panel" aria-label="Series Scoreboard">
+      <div class="series-top">
+        <div class="series-buttons" role="group" aria-label="Series Format">
+          <button type="button" class="series-btn active" data-series="free">Free Play</button>
+          <button type="button" class="series-btn" data-series="bo3">Best of 3</button>
+          <button type="button" class="series-btn" data-series="bo5">Best of 5</button>
+        </div>
+        <button type="button" id="resetSeriesBtn" class="btn btn-xs">Reset Series</button>
+      </div>
+      <div class="series-scores">
+        <div class="series-p p1">
+          <span id="hubP1NameLabel">Player 1</span>
+          <strong id="hubP1Score">0</strong>
+        </div>
+        <div class="series-mid">
+          <span id="hubRoundTag" class="round-tag">Round 1 • Free Play</span>
+          <span id="hubLeaderLabel" class="leader-sub">Even Series</span>
+        </div>
+        <div class="series-p p2">
+          <span id="hubP2NameLabel">Player 2</span>
+          <strong id="hubP2Score">0</strong>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 01: SPOKEN AUCTION (Preserved Setup + Arena + Summary)            -->
+  <!-- ===================================================================== -->
   <section id="setupPanel" class="setup-section">
     <div class="setup-card">
       <div class="setup-header">
@@ -76,7 +146,7 @@
               <span class="cap-badge" id="activeQuotaSummary">Theme sum: 6 | Round cap: 6</span>
             </div>
             <p class="cap-help">
-              Maximum total items auctioned across both players in this round. Example: if you set <strong>6</strong> on a theme, <strong>only 6 unique items</strong> will appear, never repeating an already-seen item!
+              Maximum total items auctioned across both players in this round. Example: if you set <strong>6</strong> on Worst Pizza Ever, <strong>only 6 unique items</strong> from Worst Pizza Ever will appear, never repeating an already-seen item!
             </p>
             <div class="cap-controls">
               <button type="button" class="mini-preset active" data-cap="6">Max 6</button>
@@ -93,10 +163,10 @@
           </div>
         </div>
 
-        <!-- Right Column: Challenge Schemes -->
+        <!-- Right Column: 16 Challenge Schemes -->
         <div class="setup-box">
           <div class="box-title-row">
-            <h3>2. Challenge Schemes (Strict Per-Theme Count)</h3>
+            <h3>2. Challenge Schemes (16 Themes — Strict Per-Theme Count)</h3>
             <span class="quota-tip">Unique items per theme (no duplicates)</span>
           </div>
 
@@ -305,6 +375,67 @@
       </div>
     </section>
   </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 02: SECRET NUMBER DUEL                                           -->
+  <!-- ===================================================================== -->
+  <section id="duelSection" class="mode-section hidden">
+    <div class="mode-card">
+      <div class="mode-head">
+        <div>
+          <span class="pill-tag">MODE 02 • SECRET NUMBER DUEL</span>
+          <h2>Secret Number Duel</h2>
+          <p>Lock a secret number in 1–1,000, 1–10,000, or 1–100,000. Track narrowed ranges, temperature cues, Radar Scan (1/game), and Bluff Shield (1/game).</p>
+        </div>
+        <div class="mode-head-actions">
+          <select id="duelRangeSelect" class="mode-select">
+            <option value="1000">1 – 1,000</option>
+            <option value="10000">1 – 10,000</option>
+            <option value="100000">1 – 100,000</option>
+          </select>
+          <button type="button" id="duelResetBtn" class="btn btn-ghost">New Duel</button>
+        </div>
+      </div>
+
+      <div id="duelBody"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 03: BOMB CHIP (3x3)                                              -->
+  <!-- ===================================================================== -->
+  <section id="bombSection" class="mode-section hidden">
+    <div class="mode-card">
+      <div class="mode-head">
+        <div>
+          <span class="pill-tag">MODE 03 • BOMB CHIP (3×3)</span>
+          <h2>Bomb Chip (3×3)</h2>
+          <p>Arm 3 secret bombs per player on a 3×3 board. Flip opponent chips in turns—avoid 3 bombs or flip 6 safe chips for a Clean Sweep!</p>
+        </div>
+        <button type="button" id="bombResetBtn" class="btn btn-ghost">New Bomb Match</button>
+      </div>
+
+      <div id="bombBody"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODE 04: CODE BREAKER                                                 -->
+  <!-- ===================================================================== -->
+  <section id="codeSection" class="mode-section hidden">
+    <div class="mode-card">
+      <div class="mode-head">
+        <div>
+          <span class="pill-tag">MODE 04 • CODE BREAKER</span>
+          <h2>Code Breaker (0000–9999)</h2>
+          <p>Lock a 4-digit PIN, guess via keypad or text input with Exact &amp; Close hit scoring, Digit Radar (1/match), and Bluff Shield (1/match).</p>
+        </div>
+        <button type="button" id="codeResetBtn" class="btn btn-ghost">New Code Match</button>
+      </div>
+
+      <div id="codeBody"></div>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>
