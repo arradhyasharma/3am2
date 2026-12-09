@@ -121,7 +121,6 @@ body {
 }
 .theme-btn.active { background: var(--accent); color: var(--accent-ink); }
 
-/* Hub Switcher & Scoreboard Bar */
 .hub-bar {
   max-width: 1360px;
   margin: 0 auto 14px;
@@ -496,7 +495,6 @@ input[type="text"], input[type="number"], input[type="password"], select.mode-se
 .summary-skipped-bar { font-size: 0.86rem; color: var(--muted); }
 .summary-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
-/* Extra Arcade Modes (02, 03, 04) */
 .mode-section { max-width: 1360px; margin: 6px auto 48px; padding: 0 24px; }
 .mode-card {
   background: var(--surface); border: 1px solid var(--border);
@@ -577,7 +575,6 @@ input[type="text"], input[type="number"], input[type="password"], select.mode-se
 .hit-exact { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
 .hit-close { background: rgba(245, 185, 66, 0.18); color: var(--accent); }
 
-/* Privacy Curtain */
 .privacy-curtain {
   position: fixed; inset: 0; z-index: 90;
   background: rgba(8, 10, 14, 0.95); backdrop-filter: blur(12px);
