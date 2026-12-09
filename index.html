@@ -3,101 +3,309 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Party Duel Arcade Hub</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>BidCraft Arena — No Repeat Items &amp; Blind Random Reveal</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="theme-gold">
   <div class="ambient-bg" aria-hidden="true"></div>
 
-  <!-- Pass-Device Privacy Curtain -->
-  <div id="privacy-curtain" class="privacy-curtain hidden" role="dialog" aria-modal="true" aria-labelledby="curtain-title">
-    <div class="curtain-card">
-      <div class="curtain-badge">PASS &amp; PLAY PRIVACY SCREEN</div>
-      <h2 id="curtain-title">Hand the Device to <span id="curtain-player-name">Player 1</span></h2>
-      <p id="curtain-subtext">Secret values and tactical abilities are concealed until you lift the curtain.</p>
-      <div class="curtain-actions">
-        <button id="lift-curtain-btn" class="btn btn-primary btn-lg">Lift Curtain &amp; Reveal Turn</button>
-        <button id="disable-curtain-btn" class="btn btn-ghost">Turn Off Auto-Curtain</button>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BID</div>
+      <div>
+        <h1>BidCraft Arena</h1>
+        <p class="subtitle">2-Player Spoken Auction • Blind Random Reveal &amp; Zero Repeat Items</p>
       </div>
     </div>
-  </div>
 
-  <div class="app-shell">
-    <!-- Top Hub Header -->
-    <header class="hub-header">
-      <div class="brand-block">
-        <div class="brand-kicker">LOCAL TWO-PLAYER ARCADE SUITE</div>
-        <h1 class="brand-title">Duel &amp; Tactics Hub</h1>
+    <div class="topbar-controls">
+      <div class="theme-switch" role="group" aria-label="Color Theme">
+        <button type="button" class="theme-btn active" data-theme="theme-gold" title="Royal Velvet & Gold">Royal Gold</button>
+        <button type="button" class="theme-btn" data-theme="theme-crimson" title="Grand Kitchen Crimson">Crimson</button>
+        <button type="button" class="theme-btn" data-theme="theme-ivory" title="Daylight Gallery">Daylight</button>
+      </div>
+      <button type="button" id="resetMatchBtn" class="btn btn-ghost">New Match</button>
+    </div>
+  </header>
+
+  <!-- Setup Panel -->
+  <section id="setupPanel" class="setup-section">
+    <div class="setup-card">
+      <div class="setup-header">
+        <span class="pill-tag">MATCH &amp; DECK BUILDER</span>
+        <h2>Set Up Your Custom Auction Round</h2>
+        <p>Set budgets, pick item counts per theme, and play with <strong>blind next-item suspense</strong> and <strong>zero duplicate items</strong>—once an item appears in a round, it will never pop up again!</p>
       </div>
 
-      <div class="hub-controls">
-        <label class="control-pill" title="Show privacy curtain between secret setups and turns">
-          <input type="checkbox" id="toggle-curtain" checked />
-          <span>Privacy Curtain</span>
-        </label>
-        <label class="control-pill" title="Synthesize tactile cues with Web Audio API">
-          <input type="checkbox" id="toggle-audio" checked />
-          <span>Sound FX</span>
-        </label>
-      </div>
-    </header>
+      <div class="setup-grid">
+        <!-- Left Column: Players, Budget & Round Cap -->
+        <div class="setup-box">
+          <h3>1. Players, Budget &amp; Round Cap</h3>
 
-    <!-- Mode Switcher & Series Scoreboard -->
-    <section class="top-deck">
-      <nav class="mode-switcher" aria-label="Game Modes">
-        <button class="mode-btn active" data-mode="auction">
-          <span class="mode-num">01</span>
-          <span class="mode-label">Spoken Auction</span>
-        </button>
-        <button class="mode-btn" data-mode="duel">
-          <span class="mode-num">02</span>
-          <span class="mode-label">Secret Number Duel</span>
-        </button>
-        <button class="mode-btn" data-mode="bombchip">
-          <span class="mode-num">03</span>
-          <span class="mode-label">Bomb Chip (3×3)</span>
-        </button>
-        <button class="mode-btn" data-mode="codebreaker">
-          <span class="mode-num">04</span>
-          <span class="mode-label">Code Breaker</span>
-        </button>
-      </nav>
+          <div class="input-row">
+            <label>
+              <span>Player 1 Name</span>
+              <input type="text" id="p1NameInput" value="Player 1" maxlength="18" />
+            </label>
+            <label>
+              <span>Player 2 Name</span>
+              <input type="text" id="p2NameInput" value="Player 2" maxlength="18" />
+            </label>
+          </div>
 
-      <aside class="scoreboard-card" aria-label="Series Scoreboard">
-        <div class="scoreboard-top">
-          <div class="series-format-group">
-            <span class="meta-label">Series</span>
-            <div class="seg-group" role="group" aria-label="Series Length">
-              <button class="seg-btn active" data-series="free">Free Play</button>
-              <button class="seg-btn" data-series="bo3">Best of 3</button>
-              <button class="seg-btn" data-series="bo5">Best of 5</button>
+          <div class="budget-selector">
+            <span class="field-label">Starting Budget Per Player (₹)</span>
+            <div class="preset-chips" id="budgetPresets">
+              <button type="button" class="chip active" data-budget="50">₹50</button>
+              <button type="button" class="chip" data-budget="100">₹100</button>
+              <button type="button" class="chip" data-budget="200">₹200</button>
+              <button type="button" class="chip" data-budget="500">₹500</button>
+              <button type="button" class="chip" data-budget="1000">₹1,000</button>
+            </div>
+            <div class="custom-budget-row">
+              <label for="customBudgetInput">Or Custom Budget (₹):</label>
+              <input type="number" id="customBudgetInput" value="50" min="10" max="100000" step="5" />
             </div>
           </div>
-          <button id="reset-series-btn" class="btn btn-subtle btn-sm">Reset Series</button>
+
+          <!-- At-Most Items for Both Players Combined in a Round -->
+          <div class="round-cap-box">
+            <div class="cap-header">
+              <label for="maxRoundItemsInput">At-Most Total Items in Round (Both Players Combined)</label>
+              <span class="cap-badge" id="activeQuotaSummary">Theme sum: 6 | Round cap: 6</span>
+            </div>
+            <p class="cap-help">
+              Maximum total items auctioned across both players in this round. Example: if you set <strong>6</strong> on a theme, <strong>only 6 unique items</strong> will appear, never repeating an already-seen item!
+            </p>
+            <div class="cap-controls">
+              <button type="button" class="mini-preset active" data-cap="6">Max 6</button>
+              <button type="button" class="mini-preset" data-cap="10">Max 10</button>
+              <button type="button" class="mini-preset" data-cap="15">Max 15</button>
+              <button type="button" class="mini-preset" data-cap="20">Max 20</button>
+              <input type="number" id="maxRoundItemsInput" value="6" min="1" max="120" />
+            </div>
+          </div>
+
+          <div class="deck-builder-actions">
+            <button type="button" id="clearQuotasBtn" class="btn btn-xs">Reset All Theme Counts to 0</button>
+            <button type="button" id="quick20MixBtn" class="btn btn-xs">Auto-Fill 20 Items</button>
+          </div>
         </div>
 
-        <div class="score-grid">
-          <div class="score-box p1-score">
-            <span class="player-tag">Player 1</span>
-            <strong id="score-p1" class="score-num">0</strong>
+        <!-- Right Column: Challenge Schemes -->
+        <div class="setup-box">
+          <div class="box-title-row">
+            <h3>2. Challenge Schemes (Strict Per-Theme Count)</h3>
+            <span class="quota-tip">Unique items per theme (no duplicates)</span>
           </div>
-          <div class="series-status-box">
-            <span id="series-round-label" class="round-pill">Round 1 • Free Play</span>
-            <span id="series-leader-text" class="leader-hint">Tied Series</span>
+
+          <div class="theme-cards" id="challengeCards"></div>
+        </div>
+      </div>
+
+      <div id="setupValidationMsg" class="setup-warning hidden"></div>
+
+      <div class="setup-footer">
+        <button type="button" id="startAuctionBtn" class="btn btn-primary btn-lg">
+          Start Live Auction (<span id="startDeckCountLabel">6</span> Items)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Auction Arena -->
+  <main id="arenaMain" class="arena-layout hidden">
+    <section class="players-bar">
+      <!-- Player 1 -->
+      <article class="player-card p1-card" id="p1Card">
+        <div class="player-head">
+          <div>
+            <span class="player-tag">PLAYER 01</span>
+            <h2 id="p1NameDisplay">Player 1</h2>
           </div>
-          <div class="score-box p2-score">
-            <span class="player-tag">Player 2</span>
-            <strong id="score-p2" class="score-num">0</strong>
+          <div class="wallet-box">
+            <span class="wallet-label">Remaining Budget</span>
+            <div class="wallet-amount" id="p1Balance">₹50</div>
           </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill p1-fill" id="p1Progress" style="width: 100%"></div>
+        </div>
+        <div class="player-meta">
+          <span>Spent: <strong id="p1Spent">₹0</strong></span>
+          <span>Won: <strong id="p1WonCount">0</strong> items</span>
+        </div>
+        <div class="won-pills" id="p1WonList">
+          <span class="empty-hint">No items won yet</span>
+        </div>
+      </article>
+
+      <!-- Center Round Counter -->
+      <div class="arena-center-badge">
+        <span class="challenge-pill" id="activeChallengeBadge">Custom Round</span>
+        <div class="lot-counter">
+          LOT <span id="currentLotNum">1</span> / <span id="totalLotNum">6</span>
+        </div>
+        <div class="quick-stats">
+          <span>Sold: <strong id="soldCount">0</strong></span>
+          <span>•</span>
+          <span>Skipped: <strong id="skippedCount">0</strong></span>
+        </div>
+        <span class="blind-badge">NO REPEATS • BLIND NEXT LOT</span>
+      </div>
+
+      <!-- Player 2 -->
+      <article class="player-card p2-card" id="p2Card">
+        <div class="player-head">
+          <div>
+            <span class="player-tag">PLAYER 02</span>
+            <h2 id="p2NameDisplay">Player 2</h2>
+          </div>
+          <div class="wallet-box">
+            <span class="wallet-label">Remaining Budget</span>
+            <div class="wallet-amount" id="p2Balance">₹50</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill p2-fill" id="p2Progress" style="width: 100%"></div>
+        </div>
+        <div class="player-meta">
+          <span>Spent: <strong id="p2Spent">₹0</strong></span>
+          <span>Won: <strong id="p2WonCount">0</strong> items</span>
+        </div>
+        <div class="won-pills" id="p2WonList">
+          <span class="empty-hint">No items won yet</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage-grid">
+      <!-- Left: Auction Item Pedestal -->
+      <div class="auction-stage" id="auctionStage">
+        <div class="stage-ribbon">
+          <span id="itemSchemeBadge">SCHEME</span>
+          <span id="itemTagBadge">INGREDIENT</span>
+          <span id="itemRarityBadge">ESSENTIAL</span>
+        </div>
+
+        <div class="item-showcase">
+          <div class="item-emblem" id="itemEmblem">01</div>
+          <h2 class="item-title" id="itemTitle">Item Name</h2>
+          <p class="item-desc" id="itemDesc">Item description</p>
+          <div class="mystery-footer">
+            Next Lot: <strong>??? (Unique Random Draw — Never Repeats Seen Items)</strong>
+          </div>
+        </div>
+
+        <div class="bid-console">
+          <div class="bid-display-row">
+            <div class="current-bid-box">
+              <span class="bid-label">CURRENT SPOKEN BID</span>
+              <div class="bid-value" id="currentBidDisplay">₹2</div>
+            </div>
+            <div class="leading-bidder-box">
+              <span class="bid-label">HIGHEST BIDDER</span>
+              <div class="leader-toggle" id="leaderToggle">
+                <button type="button" class="leader-btn active" data-leader="p1" id="leadP1Btn">Player 1</button>
+                <button type="button" class="leader-btn" data-leader="p2" id="leadP2Btn">Player 2</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="increment-bar">
+            <span class="inc-label">Raise Bid:</span>
+            <button type="button" class="inc-btn" data-add="1">+₹1</button>
+            <button type="button" class="inc-btn" data-add="2">+₹2</button>
+            <button type="button" class="inc-btn" data-add="5">+₹5</button>
+            <button type="button" class="inc-btn" data-add="10">+₹10</button>
+            <button type="button" class="inc-btn" data-add="25">+₹25</button>
+            <input type="number" id="exactBidInput" min="0" placeholder="Exact ₹" />
+          </div>
+
+          <p id="bidWarning" class="bid-warning hidden">Insufficient balance for selected player!</p>
+
+          <div class="gavel-actions">
+            <button type="button" id="sellToP1Btn" class="btn btn-p1">
+              Sold to <span id="sellP1Label">Player 1</span> (<span id="sellP1Price">₹2</span>)
+            </button>
+            <button type="button" id="sellToP2Btn" class="btn btn-p2">
+              Sold to <span id="sellP2Label">Player 2</span> (<span id="sellP2Price">₹2</span>)
+            </button>
+            <button type="button" id="skipItemBtn" class="btn btn-skip">
+              No Bid / Skip Item
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Ledger & Sealed Mystery Slots -->
+      <aside class="ledger-panel">
+        <div class="panel-tabs">
+          <button type="button" class="tab-btn active" data-tab="ledgerTab">Sold &amp; Skipped Log</button>
+          <button type="button" class="tab-btn" data-tab="queueTab">Mystery Slots (<span id="queueCount">0</span>)</button>
+        </div>
+
+        <div id="ledgerTab" class="tab-content active">
+          <div class="ledger-toolbar">
+            <span class="ledger-hint">Every sold &amp; skipped item in this round</span>
+            <button type="button" id="undoLastBtn" class="btn btn-xs" disabled>Undo Last</button>
+          </div>
+          <div class="ledger-list" id="ledgerList">
+            <div class="empty-ledger">
+              No items auctioned yet. Announce the first item out loud and hammer down the final price!
+            </div>
+          </div>
+        </div>
+
+        <div id="queueTab" class="tab-content hidden">
+          <p class="mystery-note">
+            Upcoming items stay sealed (<strong>???</strong>) and are randomly drawn one by one from unseen items only—an already-seen item will <strong>never</strong> repeat!
+          </p>
+          <div class="queue-list" id="queueList"></div>
         </div>
       </aside>
     </section>
 
-    <!-- Active Mode Mount -->
-    <main id="game-stage" class="game-stage" aria-live="polite"></main>
-  </div>
+    <!-- Final Summary Modal -->
+    <section id="summaryModal" class="summary-overlay hidden">
+      <div class="summary-card">
+        <span class="pill-tag">ROUND COMPLETE</span>
+        <h2 id="summaryTitle">Final Showdown</h2>
+        <p id="summarySubtitle">Compare both players' items, total spent, and remaining rupees.</p>
 
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+        <div class="summary-columns">
+          <div class="sum-col p1-sum">
+            <h3 id="sumP1Name">Player 1</h3>
+            <div class="sum-stats">
+              <span>Spent: <strong id="sumP1Spent">₹0</strong></span>
+              <span>Saved: <strong id="sumP1Left">₹0</strong></span>
+            </div>
+            <ul id="sumP1Items" class="sum-item-list"></ul>
+          </div>
+
+          <div class="sum-col p2-sum">
+            <h3 id="sumP2Name">Player 2</h3>
+            <div class="sum-stats">
+              <span>Spent: <strong id="sumP2Spent">₹0</strong></span>
+              <span>Saved: <strong id="sumP2Left">₹0</strong></span>
+            </div>
+            <ul id="sumP2Items" class="sum-item-list"></ul>
+          </div>
+        </div>
+
+        <div class="summary-skipped-bar">
+          Unsold / Skipped Items: <strong id="sumSkippedCount">0</strong>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="closeSummaryBtn" class="btn btn-ghost">Review Ledger</button>
+          <button type="button" id="playAgainBtn" class="btn btn-primary">Configure Next Round</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
