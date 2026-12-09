@@ -986,3 +986,1641 @@ function openSummaryModal() {
 }
 
 renderSchemeCards();
+
+
+/* =========================================================
+   Hub Controller + Secret Number Duel + Bomb Chip + Code Breaker
+   ========================================================= */
+(function initPartyHub() {
+  const hubState = {
+    activeMode: "auction", // "auction" | "number-duel" | "bomb-chip" | "code-breaker"
+    seriesFormat: "free", // "free" | "bo3" | "bo5"
+    seriesWins: { p1: 0, p2: 0 },
+    privacyEnabled: true,
+    sfxEnabled: true
+  };
+
+  let audioCtx = null;
+  function playTone(freq, duration = 0.12, type = "sine", gainVal = 0.08) {
+    if (!hubState.sfxEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function playBoom() {
+    playTone(110, 0.24, "sawtooth", 0.14);
+    setTimeout(() => playTone(65, 0.3, "square", 0.12), 70);
+  }
+
+  function playWinFanfare() {
+    playTone(523.25, 0.12, "triangle", 0.1);
+    setTimeout(() => playTone(659.25, 0.12, "triangle", 0.1), 110);
+    setTimeout(() => playTone(783.99, 0.24, "triangle", 0.12), 220);
+  }
+
+  function getPlayerName(pKey) {
+    if (pKey === "p1") {
+      return (els.p1NameInput && els.p1NameInput.value.trim()) || state.p1Name || "Player 1";
+    }
+    return (els.p2NameInput && els.p2NameInput.value.trim()) || state.p2Name || "Player 2";
+  }
+
+  function getSeriesTargetWins() {
+    if (hubState.seriesFormat === "bo3") return 2;
+    if (hubState.seriesFormat === "bo5") return 3;
+    return null;
+  }
+
+  function recordSeriesWin(winnerKey) {
+    if (!winnerKey) return;
+    playWinFanfare();
+    hubState.seriesWins[winnerKey] += 1;
+    renderHubScoreboard();
+  }
+
+  function renderHubScoreboard() {
+    const p1 = getPlayerName("p1");
+    const p2 = getPlayerName("p2");
+    const target = getSeriesTargetWins();
+    const s1 = hubState.seriesWins.p1;
+    const s2 = hubState.seriesWins.p2;
+
+    const l1 = document.getElementById("hubP1ScoreLabel");
+    const l2 = document.getElementById("hubP2ScoreLabel");
+    if (l1) l1.innerHTML = `${p1}: <strong>${s1}</strong>${target ? `/${target}` : ""}`;
+    if (l2) l2.innerHTML = `${p2}: <strong>${s2}</strong>${target ? `/${target}` : ""}`;
+
+    if (target && (s1 >= target || s2 >= target)) {
+      const champ = s1 >= target ? p1 : p2;
+      const bannerIds = ["ndBanner", "bcBanner", "cbBanner"];
+      bannerIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `🏆 SERIES CHAMPION: ${champ} (${s1} – ${s2})! Click "Reset Series" to start a new series.`;
+      });
+    }
+  }
+
+  const curtainEl = document.getElementById("privacyCurtain");
+  const curtainTitleEl = document.getElementById("curtainTitle");
+  const curtainMsgEl = document.getElementById("curtainMessage");
+  const revealCurtainBtn = document.getElementById("revealCurtainBtn");
+
+  function showPrivacyCurtain(title, message) {
+    if (!hubState.privacyEnabled || !curtainEl) return;
+    curtainTitleEl.textContent = title || "Pass Device Over";
+    curtainMsgEl.textContent = message || "Keep secret inputs and turns hidden.";
+    curtainEl.classList.remove("hidden");
+  }
+
+  if (revealCurtainBtn) {
+    revealCurtainBtn.addEventListener("click", () => {
+      playTone(600, 0.08, "sine", 0.07);
+      curtainEl.classList.add("hidden");
+    });
+  }
+
+  function switchMode(mode) {
+    hubState.activeMode = mode;
+    playTone(480, 0.07, "sine", 0.06);
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+
+    const partySection = document.getElementById("partyModesSection");
+    const ndView = document.getElementById("numberDuelView");
+    const bcView = document.getElementById("bombChipView");
+    const cbView = document.getElementById("codeBreakerView");
+
+    if (mode === "auction") {
+      partySection.classList.add("hidden");
+      ndView.classList.add("hidden");
+      bcView.classList.add("hidden");
+      cbView.classList.add("hidden");
+      const isAuctionStarted = !els.arenaMain.classList.contains("hidden");
+      els.setupPanel.classList.toggle("hidden", isAuctionStarted);
+      els.arenaMain.classList.toggle("hidden", !isAuctionStarted);
+    } else {
+      els.setupPanel.classList.add("hidden");
+      els.arenaMain.classList.add("hidden");
+      partySection.classList.remove("hidden");
+      ndView.classList.toggle("hidden", mode !== "number-duel");
+      bcView.classList.toggle("hidden", mode !== "bomb-chip");
+      cbView.classList.toggle("hidden", mode !== "code-breaker");
+
+      if (mode === "number-duel") renderNumberDuel();
+      if (mode === "bomb-chip") renderBombChip();
+      if (mode === "code-breaker") renderCodeBreaker();
+    }
+    renderHubScoreboard();
+  }
+
+  document.querySelectorAll(".mode-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+  });
+
+  const seriesSelect = document.getElementById("seriesFormatSelect");
+  if (seriesSelect) {
+    seriesSelect.addEventListener("change", () => {
+      hubState.seriesFormat = seriesSelect.value;
+      renderHubScoreboard();
+    });
+  }
+
+  const resetSeriesBtn = document.getElementById("resetSeriesBtn");
+  if (resetSeriesBtn) {
+    resetSeriesBtn.addEventListener("click", () => {
+      hubState.seriesWins = { p1: 0, p2: 0 };
+      playTone(360, 0.1, "sine", 0.07);
+      renderHubScoreboard();
+    });
+  }
+
+  const privacyToggleBtn = document.getElementById("privacyToggleBtn");
+  if (privacyToggleBtn) {
+    privacyToggleBtn.addEventListener("click", () => {
+      hubState.privacyEnabled = !hubState.privacyEnabled;
+      privacyToggleBtn.textContent = `Privacy Curtain: ${hubState.privacyEnabled ? "ON" : "OFF"}`;
+      privacyToggleBtn.classList.toggle("active-toggle", hubState.privacyEnabled);
+    });
+  }
+
+  const soundToggleBtn = document.getElementById("soundToggleBtn");
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener("click", () => {
+      hubState.sfxEnabled = !hubState.sfxEnabled;
+      soundToggleBtn.textContent = `SFX: ${hubState.sfxEnabled ? "ON" : "OFF"}`;
+      soundToggleBtn.classList.toggle("active-toggle", hubState.sfxEnabled);
+      if (hubState.sfxEnabled) playTone(587.33, 0.09, "sine", 0.08);
+    });
+  }
+
+  /* =======================================================
+     MODE 2: SECRET NUMBER DUEL
+     ======================================================= */
+  const ndState = {
+    maxRange: 10000,
+    phase: "setup-p1", // "setup-p1" | "setup-p2" | "playing" | "finished"
+    secrets: { p1: null, p2: null },
+    turn: "p1",
+    bounds: {
+      p1: { min: 1, max: 10000 },
+      p2: { min: 1, max: 10000 }
+    },
+    radarUsed: { p1: false, p2: false },
+    shieldArmed: { p1: false, p2: false },
+    shieldUsed: { p1: false, p2: false },
+    pendingShieldDisclosure: { p1: false, p2: false },
+    radarOpen: false,
+    rows: [],
+    winner: null
+  };
+
+  function resetNumberDuel() {
+    const sel = document.getElementById("ndRangeSelect");
+    const maxR = sel ? parseInt(sel.value, 10) || 10000 : 10000;
+    ndState.maxRange = maxR;
+    ndState.phase = "setup-p1";
+    ndState.secrets = { p1: null, p2: null };
+    ndState.turn = "p1";
+    ndState.bounds = {
+      p1: { min: 1, max: maxR },
+      p2: { min: 1, max: maxR }
+    };
+    ndState.radarUsed = { p1: false, p2: false };
+    ndState.shieldArmed = { p1: false, p2: false };
+    ndState.shieldUsed = { p1: false, p2: false };
+    ndState.pendingShieldDisclosure = { p1: false, p2: false };
+    ndState.radarOpen = false;
+    ndState.rows = [];
+    ndState.winner = null;
+
+    const secretInput = document.getElementById("ndSecretInput");
+    const guessInput = document.getElementById("ndGuessInput");
+    if (secretInput) { secretInput.value = ""; secretInput.type = "password"; }
+    if (guessInput) { guessInput.value = ""; guessInput.max = String(maxR); }
+    document.getElementById("ndSetupError").classList.add("hidden");
+    document.getElementById("ndPlayError").classList.add("hidden");
+    document.getElementById("ndRadarPanel").classList.add("hidden");
+    document.getElementById("ndWinnerBox").classList.add("hidden");
+    renderNumberDuel();
+  }
+
+  function getTemperatureBadge(diff) {
+    if (diff <= 50) return "🔥 Scorching";
+    if (diff <= 500) return "☀️ Warm";
+    if (diff <= 2000) return "❄️ Cool";
+    return "🧊 Freezing";
+  }
+
+  function evaluateRadarQuestion(secretNum, qKey) {
+    const digits = String(secretNum).split("").map(Number);
+    const digitSum = digits.reduce((a, b) => a + b, 0);
+    switch (qKey) {
+      case "even": return { q: "Is it EVEN?", ans: secretNum % 2 === 0 ? "YES (Even)" : "NO (Odd)" };
+      case "odd": return { q: "Is it ODD?", ans: secretNum % 2 !== 0 ? "YES (Odd)" : "NO (Even)" };
+      case "div5": return { q: "Divisible by 5?", ans: secretNum % 5 === 0 ? "YES" : "NO" };
+      case "div10": return { q: "Divisible by 10?", ans: secretNum % 10 === 0 ? "YES" : "NO" };
+      case "ends6": return { q: "Ends with digit 6?", ans: secretNum % 10 === 6 ? "YES" : "NO" };
+      case "digitsum_even": return { q: "Digit sum EVEN?", ans: digitSum % 2 === 0 ? "YES (Even)" : "NO (Odd)" };
+      default: return { q: "Scan", ans: "—" };
+    }
+  }
+
+  function renderNumberDuel() {
+    const p1 = getPlayerName("p1");
+    const p2 = getPlayerName("p2");
+    const setupBox = document.getElementById("ndSetupBox");
+    const playBox = document.getElementById("ndPlayBox");
+    const banner = document.getElementById("ndBanner");
+
+    if (ndState.phase === "setup-p1" || ndState.phase === "setup-p2") {
+      setupBox.classList.remove("hidden");
+      playBox.classList.add("hidden");
+      const setterKey = ndState.phase === "setup-p1" ? "p1" : "p2";
+      const setterName = setterKey === "p1" ? p1 : p2;
+      const otherName = setterKey === "p1" ? p2 : p1;
+      document.getElementById("ndSetupTitle").textContent = `${setterName}: Lock In Secret Number`;
+      document.getElementById("ndSetupHint").textContent = `Pick a secret number from 1 to ${ndState.maxRange.toLocaleString()}. ${otherName}, look away! Never disclosed until an exact match.`;
+      banner.textContent = `Secret Setup: ${setterName} is choosing a secret number (1 – ${ndState.maxRange.toLocaleString()}).`;
+    } else {
+      setupBox.classList.add("hidden");
+      playBox.classList.remove("hidden");
+      const activeKey = ndState.turn;
+      const targetKey = activeKey === "p1" ? "p2" : "p1";
+      const activeName = activeKey === "p1" ? p1 : p2;
+      const targetName = targetKey === "p1" ? p1 : p2;
+      const b = ndState.bounds[activeKey];
+
+      document.getElementById("ndTurnHeading").textContent = `${activeName}'s Turn to Guess`;
+      document.getElementById("ndTargetLabel").textContent = `${targetName}'s`;
+      document.getElementById("ndCurrentRangeDisplay").textContent = `${b.min.toLocaleString()} – ${b.max.toLocaleString()}`;
+
+      const radarBtn = document.getElementById("ndRadarBtn");
+      const shieldBtn = document.getElementById("ndShieldBtn");
+      radarBtn.disabled = ndState.radarUsed[activeKey] || ndState.phase === "finished";
+      shieldBtn.disabled = ndState.shieldUsed[activeKey] || ndState.shieldArmed[activeKey] || ndState.phase === "finished";
+
+      document.getElementById("ndRadarStatusP1").textContent = `${p1}: ${ndState.radarUsed.p1 ? "Used" : "Ready"}`;
+      document.getElementById("ndRadarStatusP2").textContent = `${p2}: ${ndState.radarUsed.p2 ? "Used" : "Ready"}`;
+      document.getElementById("ndShieldStatusP1").textContent = `${p1}: ${ndState.shieldArmed.p1 ? "ARMED" : ndState.shieldUsed.p1 ? "Used" : "Ready"}`;
+      document.getElementById("ndShieldStatusP2").textContent = `${p2}: ${ndState.shieldArmed.p2 ? "ARMED" : ndState.shieldUsed.p2 ? "Used" : "Ready"}`;
+
+      if (ndState.phase === "finished") {
+        const winName = ndState.winner === "p1" ? p1 : p2;
+        banner.textContent = `🎯 ${winName} guessed the exact number and won the duel!`;
+        document.getElementById("ndWinnerBox").classList.remove("hidden");
+        document.getElementById("ndWinnerText").textContent = `🏆 Winner: ${winName}!`;
+        document.getElementById("ndRevealSecretsText").textContent = `Revealed Secrets — ${p1}: ${ndState.secrets.p1} | ${p2}: ${ndState.secrets.p2}`;
+      } else {
+        const disclosureNote = ndState.pendingShieldDisclosure[activeKey]
+          ? " ⚠️ BLUFF SHIELD DISCLOSURE: Your opponent used their 1-time Bluff Shield on your previous guess!"
+          : "";
+        banner.textContent = `${activeName} is guessing ${targetName}'s secret number.${disclosureNote}`;
+      }
+    }
+
+    const tbody = document.getElementById("ndGridBody");
+    if (ndState.rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">No moves yet. Make the first guess!</td></tr>`;
+    } else {
+      tbody.innerHTML = [...ndState.rows].reverse().map((r, idx) => `
+        <tr>
+          <td>${ndState.rows.length - idx}</td>
+          <td><strong>${r.guesser}</strong></td>
+          <td>${r.actionText}</td>
+          <td>${r.clueText}</td>
+          <td>${r.tempText}</td>
+          <td>${r.rangeText}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  function advanceNumberDuelTurn() {
+    const nextTurn = ndState.turn === "p1" ? "p2" : "p1";
+    ndState.turn = nextTurn;
+    ndState.radarOpen = false;
+    document.getElementById("ndRadarPanel").classList.add("hidden");
+    document.getElementById("ndGuessInput").value = "";
+    renderNumberDuel();
+    if (ndState.phase === "playing") {
+      showPrivacyCurtain(`Pass to ${getPlayerName(nextTurn)}`, `${getPlayerName(nextTurn)}'s turn to guess in Secret Number Duel.`);
+    }
+  }
+
+  const ndRangeSelect = document.getElementById("ndRangeSelect");
+  if (ndRangeSelect) ndRangeSelect.addEventListener("change", resetNumberDuel);
+
+  const ndRestartBtn = document.getElementById("ndRestartBtn");
+  if (ndRestartBtn) ndRestartBtn.addEventListener("click", resetNumberDuel);
+
+  const ndPlayAgainBtn = document.getElementById("ndPlayAgainBtn");
+  if (ndPlayAgainBtn) ndPlayAgainBtn.addEventListener("click", resetNumberDuel);
+
+  const ndPeekBtn = document.getElementById("ndPeekBtn");
+  const ndSecretInput = document.getElementById("ndSecretInput");
+  if (ndPeekBtn && ndSecretInput) {
+    const showSecret = () => { ndSecretInput.type = "number"; };
+    const hideSecret = () => { ndSecretInput.type = "password"; };
+    ndPeekBtn.addEventListener("mousedown", showSecret);
+    ndPeekBtn.addEventListener("mouseup", hideSecret);
+    ndPeekBtn.addEventListener("mouseleave", hideSecret);
+    ndPeekBtn.addEventListener("touchstart", (e) => { e.preventDefault(); showSecret(); });
+    ndPeekBtn.addEventListener("touchend", hideSecret);
+  }
+
+  const ndRandomBtn = document.getElementById("ndRandomBtn");
+  if (ndRandomBtn) {
+    ndRandomBtn.addEventListener("click", () => {
+      const rnd = Math.floor(Math.random() * ndState.maxRange) + 1;
+      ndSecretInput.type = "number";
+      ndSecretInput.value = String(rnd);
+      playTone(540, 0.07, "sine", 0.06);
+    });
+  }
+
+  const ndLockBtn = document.getElementById("ndLockBtn");
+  if (ndLockBtn) {
+    ndLockBtn.addEventListener("click", () => {
+      const val = parseInt(ndSecretInput.value, 10);
+      const errEl = document.getElementById("ndSetupError");
+      if (isNaN(val) || val < 1 || val > ndState.maxRange) {
+        errEl.textContent = `Enter a valid secret number between 1 and ${ndState.maxRange.toLocaleString()}.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      playTone(660, 0.1, "triangle", 0.08);
+      ndSecretInput.value = "";
+      ndSecretInput.type = "password";
+
+      if (ndState.phase === "setup-p1") {
+        ndState.secrets.p1 = val;
+        ndState.phase = "setup-p2";
+        renderNumberDuel();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} must now lock in a secret number while ${getPlayerName("p1")} looks away.`);
+      } else if (ndState.phase === "setup-p2") {
+        ndState.secrets.p2 = val;
+        ndState.phase = "playing";
+        ndState.turn = "p1";
+        renderNumberDuel();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Both secrets are locked! ${getPlayerName("p1")} makes the first guess.`);
+      }
+    });
+  }
+
+  const ndGuessBtn = document.getElementById("ndGuessBtn");
+  if (ndGuessBtn) {
+    ndGuessBtn.addEventListener("click", () => {
+      if (ndState.phase !== "playing") return;
+      const guessInput = document.getElementById("ndGuessInput");
+      const errEl = document.getElementById("ndPlayError");
+      const guess = parseInt(guessInput.value, 10);
+
+      if (isNaN(guess) || guess < 1 || guess > ndState.maxRange) {
+        errEl.textContent = `Please enter a guess between 1 and ${ndState.maxRange.toLocaleString()}.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      const guesserKey = ndState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const guesserName = getPlayerName(guesserKey);
+      const secretVal = ndState.secrets[defenderKey];
+      const b = ndState.bounds[guesserKey];
+
+      if (ndState.pendingShieldDisclosure[guesserKey]) {
+        ndState.pendingShieldDisclosure[guesserKey] = false;
+      }
+
+      if (guess === secretVal) {
+        ndState.phase = "finished";
+        ndState.winner = guesserKey;
+        ndState.rows.push({
+          guesser: guesserName,
+          actionText: `Guess: ${guess.toLocaleString()}`,
+          clueText: "🎯 EXACT HIT — WINS!",
+          tempText: "🔥 Exact",
+          rangeText: `${guess.toLocaleString()} – ${guess.toLocaleString()}`
+        });
+        recordSeriesWin(guesserKey);
+        renderNumberDuel();
+        return;
+      }
+
+      let trueClue = guess < secretVal ? "HIGHER" : "LOWER";
+      let reportedClue = trueClue;
+      let bluffNote = "";
+
+      if (ndState.shieldArmed[defenderKey]) {
+        ndState.shieldArmed[defenderKey] = false;
+        ndState.shieldUsed[defenderKey] = true;
+        ndState.pendingShieldDisclosure[guesserKey] = true;
+        reportedClue = trueClue === "HIGHER" ? "LOWER" : "HIGHER";
+        bluffNote = " (Bluff Shield active)";
+      }
+
+      if (reportedClue === "HIGHER") {
+        b.min = Math.max(b.min, guess + 1);
+      } else {
+        b.max = Math.min(b.max, guess - 1);
+      }
+
+      const diff = Math.abs(secretVal - guess);
+      const tempText = getTemperatureBadge(diff);
+      const clueText = reportedClue === "HIGHER" ? `⬆️ Higher${bluffNote}` : `⬇️ Lower${bluffNote}`;
+
+      playTone(reportedClue === "HIGHER" ? 520 : 410, 0.1, "sine", 0.08);
+      ndState.rows.push({
+        guesser: guesserName,
+        actionText: `Guess: ${guess.toLocaleString()}`,
+        clueText,
+        tempText,
+        rangeText: `${b.min.toLocaleString()} – ${b.max.toLocaleString()}`
+      });
+
+      advanceNumberDuelTurn();
+    });
+  }
+
+  const ndRadarBtn = document.getElementById("ndRadarBtn");
+  if (ndRadarBtn) {
+    ndRadarBtn.addEventListener("click", () => {
+      if (ndState.phase !== "playing" || ndState.radarUsed[ndState.turn]) return;
+      ndState.radarOpen = !ndState.radarOpen;
+      document.getElementById("ndRadarPanel").classList.toggle("hidden", !ndState.radarOpen);
+    });
+  }
+
+  const ndAskRadarBtn = document.getElementById("ndAskRadarBtn");
+  if (ndAskRadarBtn) {
+    ndAskRadarBtn.addEventListener("click", () => {
+      if (ndState.phase !== "playing" || ndState.radarUsed[ndState.turn]) return;
+      const guesserKey = ndState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const qKey = document.getElementById("ndRadarQuestionSelect").value;
+      const res = evaluateRadarQuestion(ndState.secrets[defenderKey], qKey);
+      const b = ndState.bounds[guesserKey];
+
+      ndState.radarUsed[guesserKey] = true;
+      playTone(740, 0.12, "sine", 0.08);
+      ndState.rows.push({
+        guesser: getPlayerName(guesserKey),
+        actionText: `📡 Radar: ${res.q}`,
+        clueText: `Answer: ${res.ans}`,
+        tempText: "Radar Scan",
+        rangeText: `${b.min.toLocaleString()} – ${b.max.toLocaleString()}`
+      });
+      advanceNumberDuelTurn();
+    });
+  }
+
+  const ndShieldBtn = document.getElementById("ndShieldBtn");
+  if (ndShieldBtn) {
+    ndShieldBtn.addEventListener("click", () => {
+      if (ndState.phase !== "playing") return;
+      const activeKey = ndState.turn;
+      if (ndState.shieldUsed[activeKey] || ndState.shieldArmed[activeKey]) return;
+      ndState.shieldArmed[activeKey] = true;
+      playTone(620, 0.09, "triangle", 0.07);
+      renderNumberDuel();
+    });
+  }
+
+  /* =======================================================
+     MODE 3: BOMB CHIP (3x3 GRID)
+     ======================================================= */
+  const bcState = {
+    phase: "setup-p1", // "setup-p1" | "setup-p2" | "playing" | "finished"
+    setupSelection: [],
+    bombs: { p1: [], p2: [] }, // bomb indices on each player's own 3x3 board
+    flipped: { p1: [], p2: [] }, // indices on p1's board flipped by p2; indices on p2's board flipped by p1
+    hitsTaken: { p1: 0, p2: 0 }, // how many bombs p1 has blown on p2's board
+    safeFlipped: { p1: 0, p2: 0 }, // how many safe chips p1 has flipped on p2's board
+    turn: "p1", // whose turn it is to flip on opponent's grid
+    radarPingActive: false,
+    radarPingUsed: { p1: false, p2: false },
+    radarScanIndex: null,
+    radarScanIsBomb: null,
+    swapTrapOpen: false,
+    swapTrapUsed: { p1: false, p2: false },
+    swapPickA: null,
+    swapPickB: null,
+    winner: null,
+    logs: []
+  };
+
+  function pushBcLog(msg) {
+    bcState.logs.unshift(msg);
+  }
+
+  function resetBombChip() {
+    bcState.phase = "setup-p1";
+    bcState.setupSelection = [];
+    bcState.bombs = { p1: [], p2: [] };
+    bcState.flipped = { p1: [], p2: [] };
+    bcState.hitsTaken = { p1: 0, p2: 0 };
+    bcState.safeFlipped = { p1: 0, p2: 0 };
+    bcState.turn = "p1";
+    bcState.radarPingActive = false;
+    bcState.radarPingUsed = { p1: false, p2: false };
+    bcState.radarScanIndex = null;
+    bcState.radarScanIsBomb = null;
+    bcState.swapTrapOpen = false;
+    bcState.swapTrapUsed = { p1: false, p2: false };
+    bcState.swapPickA = null;
+    bcState.swapPickB = null;
+    bcState.winner = null;
+    bcState.logs = [];
+
+    document.getElementById("bcSetupError").classList.add("hidden");
+    document.getElementById("bcWinnerBox").classList.add("hidden");
+    document.getElementById("bcSwapPanel").classList.add("hidden");
+    renderBombChip();
+  }
+
+  function renderBombChip() {
+    const p1 = getPlayerName("p1");
+    const p2 = getPlayerName("p2");
+    const setupBox = document.getElementById("bcSetupBox");
+    const playBox = document.getElementById("bcPlayBox");
+    const banner = document.getElementById("bcBanner");
+
+    if (bcState.phase === "setup-p1" || bcState.phase === "setup-p2") {
+      setupBox.classList.remove("hidden");
+      playBox.classList.add("hidden");
+      const setterKey = bcState.phase === "setup-p1" ? "p1" : "p2";
+      const setterName = setterKey === "p1" ? p1 : p2;
+      const otherName = setterKey === "p1" ? p2 : p1;
+
+      document.getElementById("bcSetupTitle").textContent = `${setterName}: Choose 3 Bombs on Your 3×3 Grid`;
+      document.getElementById("bcSelectedCount").textContent = String(bcState.setupSelection.length);
+      document.getElementById("bcLockBombsBtn").disabled = bcState.setupSelection.length !== 3;
+      banner.textContent = `Secret Bomb Setup: ${setterName} is choosing 3 hidden bombs while ${otherName} looks away.`;
+
+      const setupGrid = document.getElementById("bcSetupGrid");
+      setupGrid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const isArmed = bcState.setupSelection.includes(i);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip-tile ${isArmed ? "armed-setup" : ""}`;
+        btn.innerHTML = `<span>#${i + 1}</span><span>${isArmed ? "💣 BOMB" : "CHIP"}</span>`;
+        btn.addEventListener("click", () => {
+          const idx = bcState.setupSelection.indexOf(i);
+          if (idx >= 0) {
+            bcState.setupSelection.splice(idx, 1);
+          } else if (bcState.setupSelection.length < 3) {
+            bcState.setupSelection.push(i);
+          }
+          playTone(440, 0.05, "sine", 0.06);
+          renderBombChip();
+        });
+        setupGrid.appendChild(btn);
+      }
+    } else {
+      setupBox.classList.add("hidden");
+      playBox.classList.remove("hidden");
+
+      document.getElementById("bcP1Label").textContent = p1;
+      document.getElementById("bcP2Label").textContent = p2;
+      document.getElementById("bcP1Hits").textContent = String(bcState.hitsTaken.p1);
+      document.getElementById("bcP2Hits").textContent = String(bcState.hitsTaken.p2);
+      document.getElementById("bcP1Safe").textContent = String(bcState.safeFlipped.p1);
+      document.getElementById("bcP2Safe").textContent = String(bcState.safeFlipped.p2);
+
+      const attackerKey = bcState.turn;
+      const defenderKey = attackerKey === "p1" ? "p2" : "p1";
+      const attackerName = attackerKey === "p1" ? p1 : p2;
+      const defenderName = defenderKey === "p1" ? p1 : p2;
+
+      document.getElementById("bcTurnHeading").textContent =
+        bcState.phase === "finished"
+          ? "Match Complete — Boards Revealed"
+          : `${attackerName}'s Turn — Flip a Chip on ${defenderName}'s Grid`;
+
+      document.getElementById("bcRadarPingBtn").disabled = bcState.radarPingUsed[attackerKey] || bcState.phase === "finished";
+      document.getElementById("bcSwapTrapBtn").disabled = bcState.swapTrapUsed[attackerKey] || bcState.phase === "finished";
+
+      const hintEl = document.getElementById("bcActionHint");
+      if (bcState.radarPingActive) {
+        hintEl.textContent = "📡 Radar Ping active: Tap an unflipped chip to scan whether it is Safe or a Bomb!";
+      } else {
+        hintEl.textContent = "Tap an unflipped chip on your opponent's 3×3 grid to flip it.";
+      }
+
+      if (bcState.phase === "finished") {
+        const winName = bcState.winner === "p1" ? p1 : p2;
+        banner.textContent = `💥 ${winName} wins Bomb Chip!`;
+        document.getElementById("bcWinnerBox").classList.remove("hidden");
+        document.getElementById("bcWinnerText").textContent = `🏆 Winner: ${winName}!`;
+        const p1BombsStr = bcState.bombs.p1.map((x) => `#${x + 1}`).join(", ");
+        const p2BombsStr = bcState.bombs.p2.map((x) => `#${x + 1}`).join(", ");
+        document.getElementById("bcRevealBoardText").textContent =
+          `Bomb Locations — ${p1}'s Bombs: [${p1BombsStr}] | ${p2}'s Bombs: [${p2BombsStr}]`;
+      } else {
+        banner.textContent = `${attackerName} is flipping chips on ${defenderName}'s 3×3 grid (3 bombs = lose, 6 safe = Clean Sweep win).`;
+      }
+
+      const playGrid = document.getElementById("bcPlayGrid");
+      playGrid.innerHTML = "";
+      const targetBombs = bcState.bombs[defenderKey];
+      const targetFlipped = bcState.flipped[attackerKey];
+
+      for (let i = 0; i < 9; i++) {
+        const isFlipped = targetFlipped.includes(i);
+        const isBomb = targetBombs.includes(i);
+        let cls = "chip-tile";
+        let label = "CHIP";
+        let disabled = bcState.phase === "finished" || isFlipped;
+
+        if (isFlipped) {
+          if (isBomb) {
+            cls += " bomb-blown";
+            label = "💥 BOOM";
+          } else {
+            cls += " safe-flipped";
+            label = "✅ SAFE";
+          }
+        } else if (bcState.radarScanIndex === i) {
+          if (bcState.radarScanIsBomb) {
+            cls += " radar-bomb";
+            label = "💣 PING";
+          } else {
+            cls += " radar-safe";
+            label = "🛡️ PING";
+          }
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = cls;
+        btn.disabled = disabled;
+        btn.innerHTML = `<span>#${i + 1}</span><span>${label}</span>`;
+
+        btn.addEventListener("click", () => {
+          if (bcState.phase !== "playing" || isFlipped) return;
+
+          if (bcState.radarPingActive) {
+            bcState.radarPingActive = false;
+            bcState.radarPingUsed[attackerKey] = true;
+            bcState.radarScanIndex = i;
+            bcState.radarScanIsBomb = isBomb;
+            playTone(760, 0.12, "sine", 0.08);
+            pushBcLog(`📡 ${attackerName} scanned Chip #${i + 1} on ${defenderName}'s grid: ${isBomb ? "BOMB DETECTED (not detonated)" : "SAFE"}.`);
+            renderBombChip();
+            return;
+          }
+
+          bcState.radarScanIndex = null;
+          bcState.radarScanIsBomb = null;
+          targetFlipped.push(i);
+
+          if (isBomb) {
+            bcState.hitsTaken[attackerKey] += 1;
+            playBoom();
+            pushBcLog(`💥 ${attackerName} flipped Chip #${i + 1} and blew a BOMB! (${bcState.hitsTaken[attackerKey]}/3 bombs)`);
+
+            if (bcState.hitsTaken[attackerKey] >= 3) {
+              bcState.phase = "finished";
+              bcState.winner = defenderKey;
+              pushBcLog(`🏆 ${defenderName} wins because ${attackerName} triggered all 3 bombs!`);
+              recordSeriesWin(defenderKey);
+              renderBombChip();
+              return;
+            }
+          } else {
+            bcState.safeFlipped[attackerKey] += 1;
+            playTone(580, 0.09, "triangle", 0.08);
+            pushBcLog(`✅ ${attackerName} flipped Chip #${i + 1} safely! (${bcState.safeFlipped[attackerKey]}/6 safe)`);
+
+            if (bcState.safeFlipped[attackerKey] >= 6) {
+              bcState.phase = "finished";
+              bcState.winner = attackerKey;
+              pushBcLog(`✨ CLEAN SWEEP! ${attackerName} flipped all 6 safe chips and won!`);
+              recordSeriesWin(attackerKey);
+              renderBombChip();
+              return;
+            }
+          }
+
+          const nextTurn = attackerKey === "p1" ? "p2" : "p1";
+          bcState.turn = nextTurn;
+          renderBombChip();
+          showPrivacyCurtain(`Pass to ${getPlayerName(nextTurn)}`, `${getPlayerName(nextTurn)}'s turn in Bomb Chip.`);
+        });
+
+        playGrid.appendChild(btn);
+      }
+    }
+
+    const logEl = document.getElementById("bcLog");
+    if (logEl) {
+      logEl.innerHTML = bcState.logs.length
+        ? bcState.logs.map((l) => `<div>${l}</div>`).join("")
+        : `<div class="cap-help">No chips flipped yet.</div>`;
+    }
+  }
+
+  const bcRandomBombsBtn = document.getElementById("bcRandomBombsBtn");
+  if (bcRandomBombsBtn) {
+    bcRandomBombsBtn.addEventListener("click", () => {
+      const indices = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      bcState.setupSelection = indices.slice(0, 3);
+      playTone(520, 0.07, "sine", 0.06);
+      renderBombChip();
+    });
+  }
+
+  const bcLockBombsBtn = document.getElementById("bcLockBombsBtn");
+  if (bcLockBombsBtn) {
+    bcLockBombsBtn.addEventListener("click", () => {
+      const errEl = document.getElementById("bcSetupError");
+      if (bcState.setupSelection.length !== 3) {
+        errEl.textContent = "Please choose exactly 3 bombs before locking.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      playTone(660, 0.1, "triangle", 0.08);
+
+      if (bcState.phase === "setup-p1") {
+        bcState.bombs.p1 = [...bcState.setupSelection];
+        bcState.setupSelection = [];
+        bcState.phase = "setup-p2";
+        renderBombChip();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} must now secretly plant 3 bombs while ${getPlayerName("p1")} looks away.`);
+      } else if (bcState.phase === "setup-p2") {
+        bcState.bombs.p2 = [...bcState.setupSelection];
+        bcState.setupSelection = [];
+        bcState.phase = "playing";
+        bcState.turn = "p1";
+        renderBombChip();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Both 3×3 bomb grids are locked! ${getPlayerName("p1")} flips first.`);
+      }
+    });
+  }
+
+  const bcRestartBtn = document.getElementById("bcRestartBtn");
+  if (bcRestartBtn) bcRestartBtn.addEventListener("click", resetBombChip);
+
+  const bcPlayAgainBtn = document.getElementById("bcPlayAgainBtn");
+  if (bcPlayAgainBtn) bcPlayAgainBtn.addEventListener("click", resetBombChip);
+
+  const bcRadarPingBtn = document.getElementById("bcRadarPingBtn");
+  if (bcRadarPingBtn) {
+    bcRadarPingBtn.addEventListener("click", () => {
+      if (bcState.phase !== "playing" || bcState.radarPingUsed[bcState.turn]) return;
+      bcState.radarPingActive = !bcState.radarPingActive;
+      renderBombChip();
+    });
+  }
+
+  const bcSwapTrapBtn = document.getElementById("bcSwapTrapBtn");
+  const bcSwapPanel = document.getElementById("bcSwapPanel");
+  const bcSwapGrid = document.getElementById("bcSwapGrid");
+  const bcConfirmSwapBtn = document.getElementById("bcConfirmSwapBtn");
+  const bcCancelSwapBtn = document.getElementById("bcCancelSwapBtn");
+
+  function renderSwapGrid() {
+    const ownerKey = bcState.turn;
+    const opponentKey = ownerKey === "p1" ? "p2" : "p1";
+    const myBombs = bcState.bombs[ownerKey];
+    const alreadyFlippedByOpp = bcState.flipped[opponentKey];
+
+    bcSwapGrid.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const isFlipped = alreadyFlippedByOpp.includes(i);
+      const isBomb = myBombs.includes(i);
+      const isPicked = bcState.swapPickA === i || bcState.swapPickB === i;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chip-tile ${isPicked ? "swap-picked" : ""}`;
+      btn.disabled = isFlipped;
+      btn.innerHTML = `<span>#${i + 1}</span><span>${isFlipped ? "USED" : (isBomb ? "💣" : "SAFE")}</span>`;
+      btn.addEventListener("click", () => {
+        if (isFlipped) return;
+        if (bcState.swapPickA === i) {
+          bcState.swapPickA = null;
+        } else if (bcState.swapPickB === i) {
+          bcState.swapPickB = null;
+        } else if (bcState.swapPickA === null) {
+          bcState.swapPickA = i;
+        } else if (bcState.swapPickB === null) {
+          bcState.swapPickB = i;
+        } else {
+          bcState.swapPickB = i;
+        }
+
+        const validPair =
+          bcState.swapPickA !== null &&
+          bcState.swapPickB !== null &&
+          bcState.swapPickA !== bcState.swapPickB &&
+          (myBombs.includes(bcState.swapPickA) !== myBombs.includes(bcState.swapPickB));
+
+        bcConfirmSwapBtn.disabled = !validPair;
+        renderSwapGrid();
+      });
+      bcSwapGrid.appendChild(btn);
+    }
+  }
+
+  if (bcSwapTrapBtn) {
+    bcSwapTrapBtn.addEventListener("click", () => {
+      if (bcState.phase !== "playing" || bcState.swapTrapUsed[bcState.turn]) return;
+      bcState.swapTrapOpen = !bcState.swapTrapOpen;
+      bcState.swapPickA = null;
+      bcState.swapPickB = null;
+      bcConfirmSwapBtn.disabled = true;
+      bcSwapPanel.classList.toggle("hidden", !bcState.swapTrapOpen);
+      if (bcState.swapTrapOpen) renderSwapGrid();
+    });
+  }
+
+  if (bcConfirmSwapBtn) {
+    bcConfirmSwapBtn.addEventListener("click", () => {
+      const ownerKey = bcState.turn;
+      const a = bcState.swapPickA;
+      const b = bcState.swapPickB;
+      if (a === null || b === null) return;
+      const bombsArr = bcState.bombs[ownerKey];
+      const aBomb = bombsArr.includes(a);
+      const bBomb = bombsArr.includes(b);
+      if (aBomb === bBomb) return;
+
+      if (aBomb) {
+        bcState.bombs[ownerKey] = bombsArr.filter((x) => x !== a).concat(b);
+      } else {
+        bcState.bombs[ownerKey] = bombsArr.filter((x) => x !== b).concat(a);
+      }
+
+      bcState.swapTrapUsed[ownerKey] = true;
+      bcState.swapTrapOpen = false;
+      bcSwapPanel.classList.add("hidden");
+      playTone(640, 0.1, "triangle", 0.08);
+      pushBcLog(`🔄 ${getPlayerName(ownerKey)} activated Swap Trap on their own grid!`);
+      renderBombChip();
+    });
+  }
+
+  if (bcCancelSwapBtn) {
+    bcCancelSwapBtn.addEventListener("click", () => {
+      bcState.swapTrapOpen = false;
+      bcState.swapPickA = null;
+      bcState.swapPickB = null;
+      bcSwapPanel.classList.add("hidden");
+    });
+  }
+
+  /* =======================================================
+     MODE 4: CODE BREAKER (4-DIGIT MASTERMIND)
+     ======================================================= */
+  const cbState = {
+    phase: "setup-p1", // "setup-p1" | "setup-p2" | "playing" | "finished"
+    codes: { p1: "", p2: "" },
+    turn: "p1",
+    radarUsed: { p1: false, p2: false },
+    shieldArmed: { p1: false, p2: false },
+    shieldUsed: { p1: false, p2: false },
+    pendingShieldDisclosure: { p1: false, p2: false },
+    radarOpen: false,
+    rows: [],
+    winner: null
+  };
+
+  function resetCodeBreaker() {
+    cbState.phase = "setup-p1";
+    cbState.codes = { p1: "", p2: "" };
+    cbState.turn = "p1";
+    cbState.radarUsed = { p1: false, p2: false };
+    cbState.shieldArmed = { p1: false, p2: false };
+    cbState.shieldUsed = { p1: false, p2: false };
+    cbState.pendingShieldDisclosure = { p1: false, p2: false };
+    cbState.radarOpen = false;
+    cbState.rows = [];
+    cbState.winner = null;
+
+    const sInput = document.getElementById("cbSecretInput");
+    const gInput = document.getElementById("cbGuessInput");
+    if (sInput) { sInput.value = ""; sInput.type = "password"; }
+    if (gInput) gInput.value = "";
+    document.getElementById("cbSetupError").classList.add("hidden");
+    document.getElementById("cbPlayError").classList.add("hidden");
+    document.getElementById("cbRadarPanel").classList.add("hidden");
+    document.getElementById("cbWinnerBox").classList.add("hidden");
+    renderCodeBreaker();
+  }
+
+  function scoreMastermind(secret, guess) {
+    let exact = 0;
+    const sRem = [];
+    const gRem = [];
+    for (let i = 0; i < 4; i++) {
+      if (secret[i] === guess[i]) {
+        exact += 1;
+      } else {
+        sRem.push(secret[i]);
+        gRem.push(guess[i]);
+      }
+    }
+    let close = 0;
+    const counts = {};
+    for (const ch of sRem) counts[ch] = (counts[ch] || 0) + 1;
+    for (const ch of gRem) {
+      if (counts[ch] > 0) {
+        close += 1;
+        counts[ch] -= 1;
+      }
+    }
+    return { exact, close };
+  }
+
+  function renderCodeBreaker() {
+    const p1 = getPlayerName("p1");
+    const p2 = getPlayerName("p2");
+    const setupBox = document.getElementById("cbSetupBox");
+    const playBox = document.getElementById("cbPlayBox");
+    const banner = document.getElementById("cbBanner");
+
+    if (cbState.phase === "setup-p1" || cbState.phase === "setup-p2") {
+      setupBox.classList.remove("hidden");
+      playBox.classList.add("hidden");
+      const setterKey = cbState.phase === "setup-p1" ? "p1" : "p2";
+      const setterName = setterKey === "p1" ? p1 : p2;
+      const otherName = setterKey === "p1" ? p2 : p1;
+      document.getElementById("cbSetupTitle").textContent = `${setterName}: Lock In 4-Digit Secret Code`;
+      banner.textContent = `Secret Setup: ${setterName} is setting a 4-digit PIN while ${otherName} looks away.`;
+    } else {
+      setupBox.classList.add("hidden");
+      playBox.classList.remove("hidden");
+      const activeKey = cbState.turn;
+      const targetKey = activeKey === "p1" ? "p2" : "p1";
+      const activeName = activeKey === "p1" ? p1 : p2;
+      const targetName = targetKey === "p1" ? p1 : p2;
+
+      document.getElementById("cbTurnHeading").textContent = `${activeName}'s Turn to Crack ${targetName}'s 4-Digit Code`;
+      document.getElementById("cbRadarBtn").disabled = cbState.radarUsed[activeKey] || cbState.phase === "finished";
+      document.getElementById("cbShieldBtn").disabled = cbState.shieldUsed[activeKey] || cbState.shieldArmed[activeKey] || cbState.phase === "finished";
+
+      document.getElementById("cbRadarStatusP1").textContent = `${p1}: ${cbState.radarUsed.p1 ? "Used" : "Ready"}`;
+      document.getElementById("cbRadarStatusP2").textContent = `${p2}: ${cbState.radarUsed.p2 ? "Used" : "Ready"}`;
+      document.getElementById("cbShieldStatusP1").textContent = `${p1}: ${cbState.shieldArmed.p1 ? "ARMED" : cbState.shieldUsed.p1 ? "Used" : "Ready"}`;
+      document.getElementById("cbShieldStatusP2").textContent = `${p2}: ${cbState.shieldArmed.p2 ? "ARMED" : cbState.shieldUsed.p2 ? "Used" : "Ready"}`;
+
+      if (cbState.phase === "finished") {
+        const winName = cbState.winner === "p1" ? p1 : p2;
+        banner.textContent = `🔓 ${winName} cracked the 4-digit code and won!`;
+        document.getElementById("cbWinnerBox").classList.remove("hidden");
+        document.getElementById("cbWinnerText").textContent = `🏆 Winner: ${winName}!`;
+        document.getElementById("cbRevealCodesText").textContent = `Revealed Codes — ${p1}: ${cbState.codes.p1} | ${p2}: ${cbState.codes.p2}`;
+      } else {
+        const disc = cbState.pendingShieldDisclosure[activeKey]
+          ? " ⚠️ BLUFF SHIELD DISCLOSURE: Your opponent scrambled one feedback badge on your previous guess!"
+          : "";
+        banner.textContent = `${activeName} is guessing ${targetName}'s 4-digit code.${disc}`;
+      }
+    }
+
+    const tbody = document.getElementById("cbGridBody");
+    if (cbState.rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">No guesses yet. Enter a 4-digit code!</td></tr>`;
+    } else {
+      tbody.innerHTML = [...cbState.rows].reverse().map((r, idx) => `
+        <tr>
+          <td>${cbState.rows.length - idx}</td>
+          <td><strong>${r.guesser}</strong></td>
+          <td>${r.guessText}</td>
+          <td>${r.feedbackText}</td>
+          <td>${r.notesText}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  function advanceCodeBreakerTurn() {
+    const nextTurn = cbState.turn === "p1" ? "p2" : "p1";
+    cbState.turn = nextTurn;
+    cbState.radarOpen = false;
+    document.getElementById("cbRadarPanel").classList.add("hidden");
+    document.getElementById("cbGuessInput").value = "";
+    renderCodeBreaker();
+    if (cbState.phase === "playing") {
+      showPrivacyCurtain(`Pass to ${getPlayerName(nextTurn)}`, `${getPlayerName(nextTurn)}'s turn in Code Breaker.`);
+    }
+  }
+
+  const cbPeekBtn = document.getElementById("cbPeekBtn");
+  const cbSecretInput = document.getElementById("cbSecretInput");
+  if (cbPeekBtn && cbSecretInput) {
+    const showCbSecret = () => { cbSecretInput.type = "text"; };
+    const hideCbSecret = () => { cbSecretInput.type = "password"; };
+    cbPeekBtn.addEventListener("mousedown", showCbSecret);
+    cbPeekBtn.addEventListener("mouseup", hideCbSecret);
+    cbPeekBtn.addEventListener("mouseleave", hideCbSecret);
+    cbPeekBtn.addEventListener("touchstart", (e) => { e.preventDefault(); showCbSecret(); });
+    cbPeekBtn.addEventListener("touchend", hideCbSecret);
+  }
+
+  const cbRandomBtn = document.getElementById("cbRandomBtn");
+  if (cbRandomBtn) {
+    cbRandomBtn.addEventListener("click", () => {
+      let code = "";
+      for (let i = 0; i < 4; i++) code += String(Math.floor(Math.random() * 10));
+      cbSecretInput.type = "text";
+      cbSecretInput.value = code;
+      playTone(540, 0.07, "sine", 0.06);
+    });
+  }
+
+  const cbLockBtn = document.getElementById("cbLockBtn");
+  if (cbLockBtn) {
+    cbLockBtn.addEventListener("click", () => {
+      const val = (cbSecretInput.value || "").trim();
+      const errEl = document.getElementById("cbSetupError");
+      if (!/^\d{4}$/.test(val)) {
+        errEl.textContent = "Enter exactly 4 digits (0–9).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      playTone(660, 0.1, "triangle", 0.08);
+      cbSecretInput.value = "";
+      cbSecretInput.type = "password";
+
+      if (cbState.phase === "setup-p1") {
+        cbState.codes.p1 = val;
+        cbState.phase = "setup-p2";
+        renderCodeBreaker();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} must now lock in a 4-digit secret code while ${getPlayerName("p1")} looks away.`);
+      } else if (cbState.phase === "setup-p2") {
+        cbState.codes.p2 = val;
+        cbState.phase = "playing";
+        cbState.turn = "p1";
+        renderCodeBreaker();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Both 4-digit codes are locked! ${getPlayerName("p1")} guesses first.`);
+      }
+    });
+  }
+
+  const cbKeypad = document.getElementById("cbKeypad");
+  const cbGuessInput = document.getElementById("cbGuessInput");
+  if (cbKeypad && cbGuessInput) {
+    cbKeypad.addEventListener("click", (e) => {
+      const btn = e.target.closest(".kp-btn");
+      if (!btn || cbState.phase !== "playing") return;
+      const d = btn.dataset.d;
+      playTone(460, 0.05, "sine", 0.05);
+      if (d === "clear") {
+        cbGuessInput.value = "";
+      } else if (d === "back") {
+        cbGuessInput.value = cbGuessInput.value.slice(0, -1);
+      } else if (cbGuessInput.value.length < 4) {
+        cbGuessInput.value += d;
+      }
+    });
+  }
+
+  const cbGuessBtn = document.getElementById("cbGuessBtn");
+  if (cbGuessBtn) {
+    cbGuessBtn.addEventListener("click", () => {
+      if (cbState.phase !== "playing") return;
+      const guess = (cbGuessInput.value || "").trim();
+      const errEl = document.getElementById("cbPlayError");
+      if (!/^\d{4}$/.test(guess)) {
+        errEl.textContent = "Enter a 4-digit guess (0000–9999).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      const guesserKey = cbState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const guesserName = getPlayerName(guesserKey);
+      const secretCode = cbState.codes[defenderKey];
+
+      if (cbState.pendingShieldDisclosure[guesserKey]) {
+        cbState.pendingShieldDisclosure[guesserKey] = false;
+      }
+
+      if (guess === secretCode) {
+        cbState.phase = "finished";
+        cbState.winner = guesserKey;
+        cbState.rows.push({
+          guesser: guesserName,
+          guessText: guess,
+          feedbackText: "🎯 4 Exact • 🔄 0 Close",
+          notesText: "🔓 CODE CRACKED — WINS!"
+        });
+        recordSeriesWin(guesserKey);
+        renderCodeBreaker();
+        return;
+      }
+
+      const score = scoreMastermind(secretCode, guess);
+      let shownExact = score.exact;
+      let shownClose = score.close;
+      let note = "Standard feedback";
+
+      if (cbState.shieldArmed[defenderKey]) {
+        cbState.shieldArmed[defenderKey] = false;
+        cbState.shieldUsed[defenderKey] = true;
+        cbState.pendingShieldDisclosure[guesserKey] = true;
+        if (shownClose > 0) {
+          shownClose -= 1;
+        } else if (shownExact > 0) {
+          shownExact -= 1;
+        } else {
+          shownClose += 1;
+        }
+        note = "🛡️ Bluff Shield scrambled feedback";
+      }
+
+      playTone(500, 0.09, "sine", 0.08);
+      cbState.rows.push({
+        guesser: guesserName,
+        guessText: guess,
+        feedbackText: `🎯 ${shownExact} Exact • 🔄 ${shownClose} Close`,
+        notesText: note
+      });
+
+      advanceCodeBreakerTurn();
+    });
+  }
+
+  const cbRadarBtn = document.getElementById("cbRadarBtn");
+  if (cbRadarBtn) {
+    cbRadarBtn.addEventListener("click", () => {
+      if (cbState.phase !== "playing" || cbState.radarUsed[cbState.turn]) return;
+      cbState.radarOpen = !cbState.radarOpen;
+      document.getElementById("cbRadarPanel").classList.toggle("hidden", !cbState.radarOpen);
+    });
+  }
+
+  const cbRunRadarBtn = document.getElementById("cbRunRadarBtn");
+  if (cbRunRadarBtn) {
+    cbRunRadarBtn.addEventListener("click", () => {
+      if (cbState.phase !== "playing" || cbState.radarUsed[cbState.turn]) return;
+      const guesserKey = cbState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const digit = document.getElementById("cbRadarDigitSelect").value;
+      const present = cbState.codes[defenderKey].includes(digit);
+
+      cbState.radarUsed[guesserKey] = true;
+      playTone(740, 0.12, "sine", 0.08);
+      cbState.rows.push({
+        guesser: getPlayerName(guesserKey),
+        guessText: `📡 Digit "${digit}"`,
+        feedbackText: present ? "YES (In Code)" : "NO (Not in Code)",
+        notesText: "Digit Radar Scan"
+      });
+      advanceCodeBreakerTurn();
+    });
+  }
+
+  const cbShieldBtn = document.getElementById("cbShieldBtn");
+  if (cbShieldBtn) {
+    cbShieldBtn.addEventListener("click", () => {
+      if (cbState.phase !== "playing") return;
+      const activeKey = cbState.turn;
+      if (cbState.shieldUsed[activeKey] || cbState.shieldArmed[activeKey]) return;
+      cbState.shieldArmed[activeKey] = true;
+      playTone(620, 0.09, "triangle", 0.07);
+      renderCodeBreaker();
+    });
+  }
+
+  const cbRestartBtn = document.getElementById("cbRestartBtn");
+  if (cbRestartBtn) cbRestartBtn.addEventListener("click", resetCodeBreaker);
+
+  const cbPlayAgainBtn = document.getElementById("cbPlayAgainBtn");
+  if (cbPlayAgainBtn) cbPlayAgainBtn.addEventListener("click", resetCodeBreaker);
+
+  // Inject hub controls right after topbar
+  const topbarEl = document.querySelector(".topbar");
+  if (topbarEl) {
+    topbarEl.insertAdjacentHTML("afterend", hub_switcher_html);
+  }
+  const styleTag = document.createElement("style");
+  styleTag.textContent = hub_css;
+  document.head.appendChild(styleTag);
+
+  // Re-bind event listeners now that hub_switcher_html is in the DOM
+  document.querySelectorAll(".mode-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+  });
+  const sSel = document.getElementById("seriesFormatSelect");
+  if (sSel) sSel.addEventListener("change", () => { hubState.seriesFormat = sSel.value; renderHubScoreboard(); });
+  const rSer = document.getElementById("resetSeriesBtn");
+  if (rSer) rSer.addEventListener("click", () => { hubState.seriesWins = { p1: 0, p2: 0 }; renderHubScoreboard(); });
+  const pTog = document.getElementById("privacyToggleBtn");
+  if (pTog) pTog.addEventListener("click", () => {
+    hubState.privacyEnabled = !hubState.privacyEnabled;
+    pTog.textContent = `Privacy Curtain: ${hubState.privacyEnabled ? "ON" : "OFF"}`;
+    pTog.classList.toggle("active-toggle", hubState.privacyEnabled);
+  });
+  const sTog = document.getElementById("soundToggleBtn");
+  if (sTog) sTog.addEventListener("click", () => {
+    hubState.sfxEnabled = !hubState.sfxEnabled;
+    sTog.textContent = `SFX: ${hubState.sfxEnabled ? "ON" : "OFF"}`;
+    sTog.classList.toggle("active-toggle", hubState.sfxEnabled);
+  });
+  const revBtn = document.getElementById("revealCurtainBtn");
+  if (revBtn) revBtn.addEventListener("click", () => {
+    document.getElementById("privacyCurtain").classList.add("hidden");
+  });
+
+  // Wire up mode-specific buttons inside newly injected DOM
+  const wireModeButtons = () => {
+    const rSel = document.getElementById("ndRangeSelect");
+    if (rSel) rSel.addEventListener("change", resetNumberDuel);
+    const nRes = document.getElementById("ndRestartBtn");
+    if (nRes) nRes.addEventListener("click", resetNumberDuel);
+    const nPa = document.getElementById("ndPlayAgainBtn");
+    if (nPa) nPa.addEventListener("click", resetNumberDuel);
+
+    const nSec = document.getElementById("ndSecretInput");
+    const nPeek = document.getElementById("ndPeekBtn");
+    if (nSec && nPeek) {
+      nPeek.addEventListener("mousedown", () => { nSec.type = "number"; });
+      nPeek.addEventListener("mouseup", () => { nSec.type = "password"; });
+      nPeek.addEventListener("mouseleave", () => { nSec.type = "password"; });
+      nPeek.addEventListener("touchstart", (e) => { e.preventDefault(); nSec.type = "number"; });
+      nPeek.addEventListener("touchend", () => { nSec.type = "password"; });
+    }
+
+    const nRnd = document.getElementById("ndRandomBtn");
+    if (nRnd && nSec) {
+      nRnd.addEventListener("click", () => {
+        nSec.type = "number";
+        nSec.value = String(Math.floor(Math.random() * ndState.maxRange) + 1);
+      });
+    }
+
+    const nLock = document.getElementById("ndLockBtn");
+    if (nLock && nSec) {
+      nLock.addEventListener("click", () => {
+        const val = parseInt(nSec.value, 10);
+        const errEl = document.getElementById("ndSetupError");
+        if (isNaN(val) || val < 1 || val > ndState.maxRange) {
+          errEl.textContent = `Enter a number from 1 to ${ndState.maxRange.toLocaleString()}.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        nSec.value = "";
+        nSec.type = "password";
+        if (ndState.phase === "setup-p1") {
+          ndState.secrets.p1 = val;
+          ndState.phase = "setup-p2";
+          renderNumberDuel();
+          showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} locks a secret number while ${getPlayerName("p1")} looks away.`);
+        } else if (ndState.phase === "setup-p2") {
+          ndState.secrets.p2 = val;
+          ndState.phase = "playing";
+          ndState.turn = "p1";
+          renderNumberDuel();
+          showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Secrets locked! ${getPlayerName("p1")} guesses first.`);
+        }
+      });
+    }
+
+    const nGuessBtn = document.getElementById("ndGuessBtn");
+    if (nGuessBtn) {
+      nGuessBtn.addEventListener("click", () => {
+        if (ndState.phase !== "playing") return;
+        const gInput = document.getElementById("ndGuessInput");
+        const errEl = document.getElementById("ndPlayError");
+        const guess = parseInt(gInput.value, 10);
+        if (isNaN(guess) || guess < 1 || guess > ndState.maxRange) {
+          errEl.textContent = `Enter a guess from 1 to ${ndState.maxRange.toLocaleString()}.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        const guesserKey = ndState.turn;
+        const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+        const guesserName = getPlayerName(guesserKey);
+        const secretVal = ndState.secrets[defenderKey];
+        const b = ndState.bounds[guesserKey];
+        if (ndState.pendingShieldDisclosure[guesserKey]) ndState.pendingShieldDisclosure[guesserKey] = false;
+
+        if (guess === secretVal) {
+          ndState.phase = "finished";
+          ndState.winner = guesserKey;
+          ndState.rows.push({
+            guesser: guesserName,
+            actionText: `Guess: ${guess.toLocaleString()}`,
+            clueText: "🎯 EXACT HIT — WINS!",
+            tempText: "🔥 Exact",
+            rangeText: `${guess.toLocaleString()} – ${guess.toLocaleString()}`
+          });
+          recordSeriesWin(guesserKey);
+          renderNumberDuel();
+          return;
+        }
+
+        let trueClue = guess < secretVal ? "HIGHER" : "LOWER";
+        let reportedClue = trueClue;
+        let bluffNote = "";
+        if (ndState.shieldArmed[defenderKey]) {
+          ndState.shieldArmed[defenderKey] = false;
+          ndState.shieldUsed[defenderKey] = true;
+          ndState.pendingShieldDisclosure[guesserKey] = true;
+          reportedClue = trueClue === "HIGHER" ? "LOWER" : "HIGHER";
+          bluffNote = " (Bluff Shield)";
+        }
+        if (reportedClue === "HIGHER") b.min = Math.max(b.min, guess + 1);
+        else b.max = Math.min(b.max, guess - 1);
+
+        ndState.rows.push({
+          guesser: guesserName,
+          actionText: `Guess: ${guess.toLocaleString()}`,
+          clueText: (reportedClue === "HIGHER" ? "⬆️ Higher" : "⬇️ Lower") + bluffNote,
+          tempText: getTemperatureBadge(Math.abs(secretVal - guess)),
+          rangeText: `${b.min.toLocaleString()} – ${b.max.toLocaleString()}`
+        });
+        advanceNumberDuelTurn();
+      });
+    }
+
+    const nRad = document.getElementById("ndRadarBtn");
+    if (nRad) nRad.addEventListener("click", () => {
+      if (ndState.phase !== "playing" || ndState.radarUsed[ndState.turn]) return;
+      ndState.radarOpen = !ndState.radarOpen;
+      document.getElementById("ndRadarPanel").classList.toggle("hidden", !ndState.radarOpen);
+    });
+
+    const nAskRad = document.getElementById("ndAskRadarBtn");
+    if (nAskRad) nAskRad.addEventListener("click", () => {
+      if (ndState.phase !== "playing" || ndState.radarUsed[ndState.turn]) return;
+      const guesserKey = ndState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const qKey = document.getElementById("ndRadarQuestionSelect").value;
+      const res = evaluateRadarQuestion(ndState.secrets[defenderKey], qKey);
+      const b = ndState.bounds[guesserKey];
+      ndState.radarUsed[guesserKey] = true;
+      ndState.rows.push({
+        guesser: getPlayerName(guesserKey),
+        actionText: `📡 Radar: ${res.q}`,
+        clueText: `Answer: ${res.ans}`,
+        tempText: "Radar Scan",
+        rangeText: `${b.min.toLocaleString()} – ${b.max.toLocaleString()}`
+      });
+      advanceNumberDuelTurn();
+    });
+
+    const nSh = document.getElementById("ndShieldBtn");
+    if (nSh) nSh.addEventListener("click", () => {
+      if (ndState.phase !== "playing") return;
+      const k = ndState.turn;
+      if (ndState.shieldUsed[k] || ndState.shieldArmed[k]) return;
+      ndState.shieldArmed[k] = true;
+      renderNumberDuel();
+    });
+
+    // Bomb Chip buttons
+    const bRnd = document.getElementById("bcRandomBombsBtn");
+    if (bRnd) bRnd.addEventListener("click", () => {
+      const idx = [0,1,2,3,4,5,6,7,8].sort(() => Math.random() - 0.5);
+      bcState.setupSelection = idx.slice(0, 3);
+      renderBombChip();
+    });
+
+    const bLock = document.getElementById("bcLockBombsBtn");
+    if (bLock) bLock.addEventListener("click", () => {
+      const errEl = document.getElementById("bcSetupError");
+      if (bcState.setupSelection.length !== 3) {
+        errEl.textContent = "Pick exactly 3 bombs.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      if (bcState.phase === "setup-p1") {
+        bcState.bombs.p1 = [...bcState.setupSelection];
+        bcState.setupSelection = [];
+        bcState.phase = "setup-p2";
+        renderBombChip();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} plants 3 bombs while ${getPlayerName("p1")} looks away.`);
+      } else if (bcState.phase === "setup-p2") {
+        bcState.bombs.p2 = [...bcState.setupSelection];
+        bcState.setupSelection = [];
+        bcState.phase = "playing";
+        bcState.turn = "p1";
+        renderBombChip();
+        showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Both bomb grids locked! ${getPlayerName("p1")} flips first.`);
+      }
+    });
+
+    const bRes = document.getElementById("bcRestartBtn");
+    if (bRes) bRes.addEventListener("click", resetBombChip);
+    const bPa = document.getElementById("bcPlayAgainBtn");
+    if (bPa) bPa.addEventListener("click", resetBombChip);
+    const bPing = document.getElementById("bcRadarPingBtn");
+    if (bPing) bPing.addEventListener("click", () => {
+      if (bcState.phase !== "playing" || bcState.radarPingUsed[bcState.turn]) return;
+      bcState.radarPingActive = !bcState.radarPingActive;
+      renderBombChip();
+    });
+    const bSwap = document.getElementById("bcSwapTrapBtn");
+    if (bSwap) bSwap.addEventListener("click", () => {
+      if (bcState.phase !== "playing" || bcState.swapTrapUsed[bcState.turn]) return;
+      bcState.swapTrapOpen = !bcState.swapTrapOpen;
+      bcState.swapPickA = null;
+      bcState.swapPickB = null;
+      document.getElementById("bcConfirmSwapBtn").disabled = true;
+      document.getElementById("bcSwapPanel").classList.toggle("hidden", !bcState.swapTrapOpen);
+      if (bcState.swapTrapOpen) renderSwapGrid();
+    });
+    const bConfSwap = document.getElementById("bcConfirmSwapBtn");
+    if (bConfSwap) bConfSwap.addEventListener("click", () => {
+      const ownerKey = bcState.turn;
+      const a = bcState.swapPickA;
+      const b = bcState.swapPickB;
+      if (a === null || b === null) return;
+      const bombsArr = bcState.bombs[ownerKey];
+      const aBomb = bombsArr.includes(a);
+      const bBomb = bombsArr.includes(b);
+      if (aBomb === bBomb) return;
+      bcState.bombs[ownerKey] = aBomb ? bombsArr.filter((x) => x !== a).concat(b) : bombsArr.filter((x) => x !== b).concat(a);
+      bcState.swapTrapUsed[ownerKey] = true;
+      bcState.swapTrapOpen = false;
+      document.getElementById("bcSwapPanel").classList.add("hidden");
+      pushBcLog(`🔄 ${getPlayerName(ownerKey)} used Swap Trap on their own grid!`);
+      renderBombChip();
+    });
+    const bCancSwap = document.getElementById("bcCancelSwapBtn");
+    if (bCancSwap) bCancSwap.addEventListener("click", () => {
+      bcState.swapTrapOpen = false;
+      document.getElementById("bcSwapPanel").classList.add("hidden");
+    });
+
+    // Code Breaker buttons
+    const cSec = document.getElementById("cbSecretInput");
+    const cPeek = document.getElementById("cbPeekBtn");
+    if (cSec && cPeek) {
+      cPeek.addEventListener("mousedown", () => { cSec.type = "text"; });
+      cPeek.addEventListener("mouseup", () => { cSec.type = "password"; });
+      cPeek.addEventListener("mouseleave", () => { cSec.type = "password"; });
+      cPeek.addEventListener("touchstart", (e) => { e.preventDefault(); cSec.type = "text"; });
+      cPeek.addEventListener("touchend", () => { cSec.type = "password"; });
+    }
+    const cRnd = document.getElementById("cbRandomBtn");
+    if (cRnd && cSec) {
+      cRnd.addEventListener("click", () => {
+        cSec.type = "text";
+        cSec.value = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      });
+    }
+    const cLock = document.getElementById("cbLockBtn");
+    if (cLock && cSec) {
+      cLock.addEventListener("click", () => {
+        const val = (cSec.value || "").trim();
+        const errEl = document.getElementById("cbSetupError");
+        if (!/^\d{4}$/.test(val)) {
+          errEl.textContent = "Enter exactly 4 digits (0–9).";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        cSec.value = "";
+        cSec.type = "password";
+        if (cbState.phase === "setup-p1") {
+          cbState.codes.p1 = val;
+          cbState.phase = "setup-p2";
+          renderCodeBreaker();
+          showPrivacyCurtain(`Pass to ${getPlayerName("p2")}`, `${getPlayerName("p2")} locks a 4-digit code while ${getPlayerName("p1")} looks away.`);
+        } else if (cbState.phase === "setup-p2") {
+          cbState.codes.p2 = val;
+          cbState.phase = "playing";
+          cbState.turn = "p1";
+          renderCodeBreaker();
+          showPrivacyCurtain(`Pass to ${getPlayerName("p1")}`, `Both 4-digit codes locked! ${getPlayerName("p1")} guesses first.`);
+        }
+      });
+    }
+    const cKp = document.getElementById("cbKeypad");
+    const cGIn = document.getElementById("cbGuessInput");
+    if (cKp && cGIn) {
+      cKp.addEventListener("click", (e) => {
+        const btn = e.target.closest(".kp-btn");
+        if (!btn || cbState.phase !== "playing") return;
+        const d = btn.dataset.d;
+        if (d === "clear") cGIn.value = "";
+        else if (d === "back") cGIn.value = cGIn.value.slice(0, -1);
+        else if (cGIn.value.length < 4) cGIn.value += d;
+      });
+    }
+    const cGBtn = document.getElementById("cbGuessBtn");
+    if (cGBtn && cGIn) {
+      cGBtn.addEventListener("click", () => {
+        if (cbState.phase !== "playing") return;
+        const guess = (cGIn.value || "").trim();
+        const errEl = document.getElementById("cbPlayError");
+        if (!/^\d{4}$/.test(guess)) {
+          errEl.textContent = "Enter 4 digits (0000–9999).";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        const guesserKey = cbState.turn;
+        const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+        const guesserName = getPlayerName(guesserKey);
+        const secretCode = cbState.codes[defenderKey];
+        if (cbState.pendingShieldDisclosure[guesserKey]) cbState.pendingShieldDisclosure[guesserKey] = false;
+
+        if (guess === secretCode) {
+          cbState.phase = "finished";
+          cbState.winner = guesserKey;
+          cbState.rows.push({
+            guesser: guesserName,
+            guessText: guess,
+            feedbackText: "🎯 4 Exact • 🔄 0 Close",
+            notesText: "🔓 CODE CRACKED — WINS!"
+          });
+          recordSeriesWin(guesserKey);
+          renderCodeBreaker();
+          return;
+        }
+        const score = scoreMastermind(secretCode, guess);
+        let sEx = score.exact;
+        let sCl = score.close;
+        let note = "Standard feedback";
+        if (cbState.shieldArmed[defenderKey]) {
+          cbState.shieldArmed[defenderKey] = false;
+          cbState.shieldUsed[defenderKey] = true;
+          cbState.pendingShieldDisclosure[guesserKey] = true;
+          if (sCl > 0) sCl -= 1;
+          else if (sEx > 0) sEx -= 1;
+          else sCl += 1;
+          note = "🛡️ Bluff Shield scrambled feedback";
+        }
+        cbState.rows.push({
+          guesser: guesserName,
+          guessText: guess,
+          feedbackText: `🎯 ${sEx} Exact • 🔄 ${sCl} Close`,
+          notesText: note
+        });
+        advanceCodeBreakerTurn();
+      });
+    }
+    const cRad = document.getElementById("cbRadarBtn");
+    if (cRad) cRad.addEventListener("click", () => {
+      if (cbState.phase !== "playing" || cbState.radarUsed[cbState.turn]) return;
+      cbState.radarOpen = !cbState.radarOpen;
+      document.getElementById("cbRadarPanel").classList.toggle("hidden", !cbState.radarOpen);
+    });
+    const cRunRad = document.getElementById("cbRunRadarBtn");
+    if (cRunRad) cRunRad.addEventListener("click", () => {
+      if (cbState.phase !== "playing" || cbState.radarUsed[cbState.turn]) return;
+      const guesserKey = cbState.turn;
+      const defenderKey = guesserKey === "p1" ? "p2" : "p1";
+      const digit = document.getElementById("cbRadarDigitSelect").value;
+      const present = cbState.codes[defenderKey].includes(digit);
+      cbState.radarUsed[guesserKey] = true;
+      cbState.rows.push({
+        guesser: getPlayerName(guesserKey),
+        guessText: `📡 Digit "${digit}"`,
+        feedbackText: present ? "YES (In Code)" : "NO (Not in Code)",
+        notesText: "Digit Radar Scan"
+      });
+      advanceCodeBreakerTurn();
+    });
+    const cSh = document.getElementById("cbShieldBtn");
+    if (cSh) cSh.addEventListener("click", () => {
+      if (cbState.phase !== "playing") return;
+      const k = cbState.turn;
+      if (cbState.shieldUsed[k] || cbState.shieldArmed[k]) return;
+      cbState.shieldArmed[k] = true;
+      renderCodeBreaker();
+    });
+    const cRes = document.getElementById("cbRestartBtn");
+    if (cRes) cRes.addEventListener("click", resetCodeBreaker);
+    const cPa = document.getElementById("cbPlayAgainBtn");
+    if (cPa) cPa.addEventListener("click", resetCodeBreaker);
+  };
+
+  wireModeButtons();
+  renderHubScoreboard();
+})();
